@@ -1,0 +1,753 @@
+name: Build AG PROXY APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate AG PROXY Android Project
+        run: |
+          mkdir -p "app"
+          cat << 'AGPROXY_EOF' > "app/build.gradle"
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+          
+          android {
+              namespace 'com.agproxy.hub'
+              compileSdk 34
+          
+              defaultConfig {
+                  applicationId "com.agproxy.hub"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0.0"
+              }
+          
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      signingConfig signingConfigs.debug
+                  }
+              }
+          
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          
+          dependencies {
+              implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+              implementation 'androidx.core:core-ktx:1.13.1'
+              implementation 'androidx.appcompat:appcompat:1.7.0'
+              implementation 'com.google.android.material:material:1.12.0'
+          }
+          AGPROXY_EOF
+          mkdir -p "app/src/main"
+          cat << 'AGPROXY_EOF' > "app/src/main/AndroidManifest.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+          
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+          
+              <application
+                  android:allowBackup="true"
+                  android:icon="@drawable/ic_ag_logo"
+                  android:label="AG PROXY"
+                  android:roundIcon="@drawable/ic_ag_logo"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.AGProxy">
+          
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+          
+                  <service
+                      android:name=".AgProxyVpnService"
+                      android:exported="false"
+                      android:foregroundServiceType="specialUse"
+                      android:permission="android.permission.BIND_VPN_SERVICE">
+                      <intent-filter>
+                          <action android:name="android.net.VpnService" />
+                      </intent-filter>
+                      <property
+                          android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                          android:value="SOCKS5 Proxy VPN Tunnel" />
+                  </service>
+              </application>
+          </manifest>
+          AGPROXY_EOF
+          mkdir -p "app/src/main/java/com/agproxy/hub"
+          cat << 'AGPROXY_EOF' > "app/src/main/java/com/agproxy/hub/AgProxyVpnService.kt"
+          package com.agproxy.hub
+          
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.content.Intent
+          import android.net.VpnService
+          import android.os.Build
+          import android.os.ParcelFileDescriptor
+          import androidx.core.app.NotificationCompat
+          import hev.htproxy.TProxyService
+          import java.io.File
+          
+          class AgProxyVpnService : VpnService() {
+          
+              companion object {
+                  const val ACTION_START = "com.agproxy.hub.START"
+                  const val ACTION_STOP = "com.agproxy.hub.STOP"
+                  const val EXTRA_HOST = "host"
+                  const val EXTRA_PORT = "port"
+                  const val EXTRA_USER = "user"
+                  const val EXTRA_PASS = "pass"
+                  const val CHANNEL_ID = "ag_proxy_vpn"
+          
+                  @Volatile
+                  var isRunning: Boolean = false
+              }
+          
+              private var tunInterface: ParcelFileDescriptor? = null
+          
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  if (intent?.action == ACTION_STOP) {
+                      stopProxy()
+                      return START_NOT_STICKY
+                  }
+                  val host = intent?.getStringExtra(EXTRA_HOST)?.trim().orEmpty()
+                  val port = intent?.getIntExtra(EXTRA_PORT, 0) ?: 0
+                  val user = intent?.getStringExtra(EXTRA_USER)?.trim().orEmpty()
+                  val pass = intent?.getStringExtra(EXTRA_PASS)?.trim().orEmpty()
+          
+                  if (host.isEmpty() || port <= 0) {
+                      stopProxy()
+                      return START_NOT_STICKY
+                  }
+                  startProxy(host, port, user, pass)
+                  return START_STICKY
+              }
+          
+              private fun startProxy(host: String, port: Int, user: String, pass: String) {
+                  stopTunnelOnly()
+                  createNotifChannel()
+                  startForeground(1001, buildNotification("Connected to $host:$port"))
+          
+                  val builder = Builder()
+                      .setSession("AG PROXY")
+                      .setMtu(8500)
+                      .addAddress("198.18.0.1", 32)
+                      .addRoute("0.0.0.0", 0)
+                      .addDnsServer("8.8.8.8")
+                      .addDnsServer("1.1.1.1")
+          
+                  try {
+                      builder.addDisallowedApplication(packageName)
+                  } catch (_: Exception) {
+                  }
+          
+                  val tun = builder.establish() ?: run {
+                      stopProxy()
+                      return
+                  }
+                  tunInterface = tun
+          
+                  val authBlock = if (user.isNotEmpty()) {
+                      "  username: '${user.replace("'", "''")}'\n  password: '${pass.replace("'", "''")}'\n"
+                  } else {
+                      ""
+                  }
+          
+                  val yaml = """
+          tunnel:
+            mtu: 8500
+          socks5:
+            port: $port
+            address: '$host'
+            udp: 'udp'
+          $authBlock
+          misc:
+            task-stack-size: 81920
+          """.trimIndent()
+          
+                  val cfgFile = File(filesDir, "ag_tunnel.yml")
+                  cfgFile.writeText(yaml)
+          
+                  TProxyService.TProxyStartService(cfgFile.absolutePath, tun.fd)
+                  isRunning = true
+              }
+          
+              private fun stopTunnelOnly() {
+                  if (isRunning) {
+                      try {
+                          TProxyService.TProxyStopService()
+                      } catch (_: Exception) {
+                      }
+                  }
+                  try {
+                      tunInterface?.close()
+                  } catch (_: Exception) {
+                  }
+                  tunInterface = null
+                  isRunning = false
+              }
+          
+              private fun stopProxy() {
+                  stopTunnelOnly()
+                  stopForeground(STOP_FOREGROUND_REMOVE)
+                  stopSelf()
+              }
+          
+              override fun onDestroy() {
+                  stopTunnelOnly()
+                  super.onDestroy()
+              }
+          
+              private fun createNotifChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      val ch = NotificationChannel(CHANNEL_ID, "AG PROXY VPN", NotificationManager.IMPORTANCE_LOW)
+                      val nm = getSystemService(NotificationManager::class.java)
+                      nm?.createNotificationChannel(ch)
+                  }
+              }
+          
+              private fun buildNotification(text: String): Notification {
+                  val openIntent = PendingIntent.getActivity(
+                      this, 0, Intent(this, MainActivity::class.java),
+                      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                  )
+                  val stopIntent = PendingIntent.getService(
+                      this, 1, Intent(this, AgProxyVpnService::class.java).apply { action = ACTION_STOP },
+                      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                  )
+                  return NotificationCompat.Builder(this, CHANNEL_ID)
+                      .setSmallIcon(R.drawable.ic_ag_logo)
+                      .setContentTitle("AG PROXY Active")
+                      .setContentText(text)
+                      .setOngoing(true)
+                      .setContentIntent(openIntent)
+                      .addAction(0, "Disconnect", stopIntent)
+                      .build()
+              }
+          }
+          AGPROXY_EOF
+          mkdir -p "app/src/main/java/com/agproxy/hub"
+          cat << 'AGPROXY_EOF' > "app/src/main/java/com/agproxy/hub/MainActivity.kt"
+          package com.agproxy.hub
+          
+          import android.app.Activity
+          import android.content.Intent
+          import android.graphics.Color
+          import android.net.Uri
+          import android.net.VpnService
+          import android.os.Bundle
+          import android.widget.Button
+          import android.widget.EditText
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.content.ContextCompat
+          
+          class MainActivity : AppCompatActivity() {
+          
+              private lateinit var etQuickPaste: EditText
+              private lateinit var etHost: EditText
+              private lateinit var etPort: EditText
+              private lateinit var etUser: EditText
+              private lateinit var etPass: EditText
+              private lateinit var btnConnect: Button
+              private lateinit var tvStatusBadge: TextView
+          
+              private val vpnPermLauncher = registerForActivityResult(
+                  ActivityResultContracts.StartActivityForResult()
+              ) { res ->
+                  if (res.resultCode == Activity.RESULT_OK) {
+                      startVpnNow()
+                  } else {
+                      Toast.makeText(this, "VPN permission denied", Toast.LENGTH_SHORT).show()
+                  }
+              }
+          
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+          
+                  etQuickPaste = findViewById(R.id.etQuickPaste)
+                  etHost = findViewById(R.id.etHost)
+                  etPort = findViewById(R.id.etPort)
+                  etUser = findViewById(R.id.etUser)
+                  etPass = findViewById(R.id.etPass)
+                  btnConnect = findViewById(R.id.btnConnect)
+                  tvStatusBadge = findViewById(R.id.tvStatusBadge)
+          
+                  val prefs = getSharedPreferences("ag_proxy_prefs", MODE_PRIVATE)
+                  etHost.setText(prefs.getString("host", ""))
+                  etPort.setText(prefs.getString("port", ""))
+                  etUser.setText(prefs.getString("user", ""))
+                  etPass.setText(prefs.getString("pass", ""))
+          
+                  findViewById<Button>(R.id.btnParse).setOnClickListener {
+                      parseAndFill(etQuickPaste.text.toString().trim())
+                  }
+          
+                  btnConnect.setOnClickListener {
+                      if (AgProxyVpnService.isRunning) {
+                          val stop = Intent(this, AgProxyVpnService::class.java).apply {
+                              action = AgProxyVpnService.ACTION_STOP
+                          }
+                          startService(stop)
+                          AgProxyVpnService.isRunning = false
+                          refreshUi()
+                      } else {
+                          val host = etHost.text.toString().trim()
+                          val port = etPort.text.toString().trim().toIntOrNull() ?: 0
+                          if (host.isEmpty() || port <= 0) {
+                              Toast.makeText(this, "Enter valid Server IP & Port", Toast.LENGTH_SHORT).show()
+                              return@setOnClickListener
+                          }
+                          savePrefs()
+                          val prep = VpnService.prepare(this)
+                          if (prep != null) {
+                              vpnPermLauncher.launch(prep)
+                          } else {
+                              startVpnNow()
+                          }
+                      }
+                  }
+          
+                  findViewById<Button>(R.id.btnBuyProxy).setOnClickListener {
+                      startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/agproxyhubbot")))
+                  }
+          
+                  refreshUi()
+              }
+          
+              override fun onResume() {
+                  super.onResume()
+                  refreshUi()
+              }
+          
+              private fun parseAndFill(raw: String) {
+                  if (raw.isEmpty()) return
+                  val clean = raw.replace(Regex("^(socks5|socks4|http|https)://", RegexOption.IGNORE_CASE), "").trim()
+                  var host = ""
+                  var port = ""
+                  var user = ""
+                  var pass = ""
+                  if (clean.contains("@")) {
+                      val parts = clean.split("@", limit = 2)
+                      val up = parts[0].split(":", limit = 2)
+                      user = up.getOrNull(0).orEmpty()
+                      pass = up.getOrNull(1).orEmpty()
+                      val hp = parts[1].split(":", limit = 2)
+                      host = hp.getOrNull(0).orEmpty()
+                      port = hp.getOrNull(1).orEmpty()
+                  } else {
+                      val p = clean.split(":")
+                      host = p.getOrNull(0).orEmpty()
+                      port = p.getOrNull(1).orEmpty()
+                      user = p.getOrNull(2).orEmpty()
+                      pass = if (p.size > 3) p.subList(3, p.size).joinToString(":") else ""
+                  }
+                  if (host.isNotEmpty() && port.isNotEmpty()) {
+                      etHost.setText(host)
+                      etPort.setText(port)
+                      etUser.setText(user)
+                      etPass.setText(pass)
+                      savePrefs()
+                      Toast.makeText(this, "Proxy loaded!", Toast.LENGTH_SHORT).show()
+                  } else {
+                      Toast.makeText(this, "Use format: host:port:user:pass", Toast.LENGTH_SHORT).show()
+                  }
+              }
+          
+              private fun savePrefs() {
+                  getSharedPreferences("ag_proxy_prefs", MODE_PRIVATE).edit()
+                      .putString("host", etHost.text.toString().trim())
+                      .putString("port", etPort.text.toString().trim())
+                      .putString("user", etUser.text.toString().trim())
+                      .putString("pass", etPass.text.toString().trim())
+                      .apply()
+              }
+          
+              private fun startVpnNow() {
+                  val intent = Intent(this, AgProxyVpnService::class.java).apply {
+                      action = AgProxyVpnService.ACTION_START
+                      putExtra(AgProxyVpnService.EXTRA_HOST, etHost.text.toString().trim())
+                      putExtra(AgProxyVpnService.EXTRA_PORT, etPort.text.toString().trim().toIntOrNull() ?: 0)
+                      putExtra(AgProxyVpnService.EXTRA_USER, etUser.text.toString().trim())
+                      putExtra(AgProxyVpnService.EXTRA_PASS, etPass.text.toString().trim())
+                  }
+                  ContextCompat.startForegroundService(this, intent)
+                  AgProxyVpnService.isRunning = true
+                  refreshUi()
+              }
+          
+              private fun refreshUi() {
+                  if (AgProxyVpnService.isRunning) {
+                      btnConnect.text = "🛑 DISCONNECT AG PROXY"
+                      btnConnect.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#EF4444"))
+                      tvStatusBadge.text = "● CONNECTED"
+                      tvStatusBadge.setTextColor(Color.parseColor("#22C55E"))
+                  } else {
+                      btnConnect.text = "⚡ CONNECT AG PROXY"
+                      btnConnect.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#22C55E"))
+                      tvStatusBadge.text = "● OFF"
+                      tvStatusBadge.setTextColor(Color.parseColor("#EF4444"))
+                  }
+              }
+          }
+          AGPROXY_EOF
+          mkdir -p "app/src/main/res/drawable"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_card.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#162033" />
+              <stroke android:width="1dp" android:color="#263449" />
+              <corners android:radius="16dp" />
+          </shape>
+          AGPROXY_EOF
+          mkdir -p "app/src/main/res/drawable"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_input.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#0F172A" />
+              <stroke android:width="1dp" android:color="#334155" />
+              <corners android:radius="12dp" />
+          </shape>
+          AGPROXY_EOF
+          mkdir -p "app/src/main/res/drawable"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/ic_ag_logo.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#0F172A" android:pathData="M0,0h108v108h-108z" />
+              <path android:fillColor="#2563EB" android:pathData="M54,14L88,30V54C88,74 72,89 54,96C36,89 20,74 20,54V30L54,14Z" />
+              <path android:fillColor="#22C55E" android:pathData="M54,24L78,35V53C78,68 67,79 54,85C41,79 30,68 30,53V35L54,24Z" />
+              <path android:fillColor="#FFFFFF" android:pathData="M48,66L38,56L42,52L48,58L66,40L70,44L48,66Z" />
+          </vector>
+          AGPROXY_EOF
+          mkdir -p "app/src/main/res/layout"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/layout/activity_main.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="#0B1120"
+              android:fillViewport="true">
+          
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:padding="20dp">
+          
+                  <!-- Header -->
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal"
+                      android:paddingBottom="16dp">
+          
+                      <ImageView
+                          android:layout_width="42dp"
+                          android:layout_height="42dp"
+                          android:src="@drawable/ic_ag_logo" />
+          
+                      <LinearLayout
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="12dp"
+                          android:layout_weight="1"
+                          android:orientation="vertical">
+          
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="AG PROXY"
+                              android:textColor="#FFFFFF"
+                              android:textSize="22sp"
+                              android:textStyle="bold" />
+          
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="Fast SOCKS5 Proxy Client • No Root"
+                              android:textColor="#94A3B8"
+                              android:textSize="12sp" />
+                      </LinearLayout>
+          
+                      <TextView
+                          android:id="@+id/tvStatusBadge"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:background="@drawable/bg_card"
+                          android:paddingHorizontal="12dp"
+                          android:paddingVertical="6dp"
+                          android:text="● OFF"
+                          android:textColor="#EF4444"
+                          android:textSize="12sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+          
+                  <!-- Quick Paste Card -->
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginBottom="14dp"
+                      android:background="@drawable/bg_card"
+                      android:orientation="vertical"
+                      android:padding="16dp">
+          
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginBottom="8dp"
+                          android:text="⚡ Quick Paste Proxy (host:port:user:pass)"
+                          android:textColor="#E2E8F0"
+                          android:textSize="14sp"
+                          android:textStyle="bold" />
+          
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="horizontal">
+          
+                          <EditText
+                              android:id="@+id/etQuickPaste"
+                              android:layout_width="0dp"
+                              android:layout_height="46dp"
+                              android:layout_weight="1"
+                              android:background="@drawable/bg_input"
+                              android:hint="ip:port:user:pass"
+                              android:paddingHorizontal="12dp"
+                              android:singleLine="true"
+                              android:textColor="#FFFFFF"
+                              android:textColorHint="#64748B"
+                              android:textSize="13sp" />
+          
+                          <Button
+                              android:id="@+id/btnParse"
+                              android:layout_width="wrap_content"
+                              android:layout_height="46dp"
+                              android:layout_marginStart="8dp"
+                              android:backgroundTint="#2563EB"
+                              android:text="Apply"
+                              android:textAllCaps="false"
+                              android:textColor="#FFFFFF" />
+                      </LinearLayout>
+                  </LinearLayout>
+          
+                  <!-- Proxy Config Card -->
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginBottom="18dp"
+                      android:background="@drawable/bg_card"
+                      android:orientation="vertical"
+                      android:padding="16dp">
+          
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginBottom="10dp"
+                          android:text="🔧 SOCKS5 Server Configuration"
+                          android:textColor="#E2E8F0"
+                          android:textSize="14sp"
+                          android:textStyle="bold" />
+          
+                      <EditText
+                          android:id="@+id/etHost"
+                          android:layout_width="match_parent"
+                          android:layout_height="48dp"
+                          android:layout_marginBottom="10dp"
+                          android:background="@drawable/bg_input"
+                          android:hint="Server IP / Hostname"
+                          android:paddingHorizontal="14dp"
+                          android:singleLine="true"
+                          android:textColor="#FFFFFF"
+                          android:textColorHint="#64748B"
+                          android:textSize="14sp" />
+          
+                      <EditText
+                          android:id="@+id/etPort"
+                          android:layout_width="match_parent"
+                          android:layout_height="48dp"
+                          android:layout_marginBottom="10dp"
+                          android:background="@drawable/bg_input"
+                          android:hint="Port (e.g. 1080 or 7778)"
+                          android:inputType="number"
+                          android:paddingHorizontal="14dp"
+                          android:singleLine="true"
+                          android:textColor="#FFFFFF"
+                          android:textColorHint="#64748B"
+                          android:textSize="14sp" />
+          
+                      <EditText
+                          android:id="@+id/etUser"
+                          android:layout_width="match_parent"
+                          android:layout_height="48dp"
+                          android:layout_marginBottom="10dp"
+                          android:background="@drawable/bg_input"
+                          android:hint="Username (optional)"
+                          android:paddingHorizontal="14dp"
+                          android:singleLine="true"
+                          android:textColor="#FFFFFF"
+                          android:textColorHint="#64748B"
+                          android:textSize="14sp" />
+          
+                      <EditText
+                          android:id="@+id/etPass"
+                          android:layout_width="match_parent"
+                          android:layout_height="48dp"
+                          android:background="@drawable/bg_input"
+                          android:hint="Password (optional)"
+                          android:paddingHorizontal="14dp"
+                          android:singleLine="true"
+                          android:textColor="#FFFFFF"
+                          android:textColorHint="#64748B"
+                          android:textSize="14sp" />
+                  </LinearLayout>
+          
+                  <!-- Main Connect Button -->
+                  <Button
+                      android:id="@+id/btnConnect"
+                      android:layout_width="match_parent"
+                      android:layout_height="56dp"
+                      android:backgroundTint="#22C55E"
+                      android:text="⚡ CONNECT AG PROXY"
+                      android:textAllCaps="false"
+                      android:textColor="#FFFFFF"
+                      android:textSize="16sp"
+                      android:textStyle="bold" />
+          
+                  <TextView
+                      android:id="@+id/tvInfo"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="14dp"
+                      android:gravity="center"
+                      android:text="Powered by AG PROXY HUB • Tunneling all apps safely via SOCKS5"
+                      android:textColor="#64748B"
+                      android:textSize="12sp" />
+          
+                  <Button
+                      android:id="@+id/btnBuyProxy"
+                      android:layout_width="match_parent"
+                      android:layout_height="48dp"
+                      android:layout_marginTop="14dp"
+                      android:backgroundTint="#1E293B"
+                      android:text="🛒 Buy Fresh Proxies (AG PROXY HUB)"
+                      android:textAllCaps="false"
+                      android:textColor="#38BDF8"
+                      android:textSize="14sp" />
+              </LinearLayout>
+          </ScrollView>
+          AGPROXY_EOF
+          mkdir -p "app/src/main/res/values"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/values/styles.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="Theme.AGProxy" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+                  <item name="colorPrimary">#2563EB</item>
+                  <item name="colorPrimaryVariant">#1D4ED8</item>
+                  <item name="colorOnPrimary">#FFFFFF</item>
+                  <item name="colorSecondary">#22C55E</item>
+                  <item name="android:statusBarColor">#0B1120</item>
+                  <item name="android:navigationBarColor">#0B1120</item>
+                  <item name="android:windowBackground">#0B1120</item>
+              </style>
+          </resources>
+          AGPROXY_EOF
+          cat << 'AGPROXY_EOF' > "build.gradle"
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+              id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
+          }
+          AGPROXY_EOF
+          cat << 'AGPROXY_EOF' > "gradle.properties"
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          AGPROXY_EOF
+          cat << 'AGPROXY_EOF' > "settings.gradle"
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+                  flatDir { dirs 'app/libs' }
+              }
+          }
+          rootProject.name = "AG_PROXY"
+          include ':app'
+          AGPROXY_EOF
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Download official hev-socks5-tunnel Android AAR
+        run: |
+          mkdir -p app/libs
+          curl -fSL -o app/libs/hev-socks5-tunnel.aar https://github.com/heiher/hev-socks5-tunnel/releases/latest/download/hev-socks5-tunnel.aar
+          ls -lh app/libs/hev-socks5-tunnel.aar
+
+      - name: Build Release APK
+        run: |
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk AG-PROXY.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AG-PROXY-APK
+          path: AG-PROXY.apk
+
+      - name: Publish GitHub Release (Direct Download Link)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: AG PROXY v1.0.0
+          files: AG-PROXY.apk
