@@ -1,4 +1,4 @@
-name: Build AG PROXY APK
+name: Build AG PROXY v3.0 APK
 
 on:
   push:
@@ -12,8 +12,179 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Generate AG PROXY Android Project
+      - name: Generate AG PROXY v3.0 Android Project
         run: |
+          mkdir -p "app/src/main/res/drawable"
+          base64 -d << 'AGLOGO_EOF' > "app/src/main/res/drawable/ic_ag_logo.jpg"
+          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
+          AGLOGO_EOF
           mkdir -p "app"
           cat << 'AGPROXY_EOF' > "app/build.gradle"
           plugins {
@@ -29,8 +200,8 @@ jobs:
                   applicationId "com.agproxy.hub"
                   minSdk 29
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0.0"
+                  versionCode 3
+                  versionName "3.0.0"
               }
           
               buildTypes {
@@ -39,7 +210,7 @@ jobs:
                       signingConfig signingConfigs.debug
                   }
               }
-
+          
               lint {
                   checkReleaseBuilds false
                   abortOnError false
@@ -67,9 +238,11 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
           
               <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
           
               <application
                   android:allowBackup="true"
@@ -77,6 +250,7 @@ jobs:
                   android:label="AG PROXY"
                   android:roundIcon="@drawable/ic_ag_logo"
                   android:supportsRtl="true"
+                  android:usesCleartextTraffic="true"
                   android:theme="@style/Theme.AGProxy">
           
                   <activity
@@ -99,7 +273,7 @@ jobs:
                       </intent-filter>
                       <property
                           android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                          android:value="SOCKS5 Proxy VPN Tunnel" />
+                          android:value="SOCKS5 and HTTP Proxy VPN Tunnel" />
                   </service>
               </application>
           </manifest>
@@ -125,52 +299,81 @@ jobs:
               companion object {
                   const val ACTION_START = "com.agproxy.hub.START"
                   const val ACTION_STOP = "com.agproxy.hub.STOP"
+                  const val EXTRA_PROTO = "proto"
                   const val EXTRA_HOST = "host"
                   const val EXTRA_PORT = "port"
                   const val EXTRA_USER = "user"
                   const val EXTRA_PASS = "pass"
+                  const val EXTRA_MODE = "routing_mode"
+                  const val EXTRA_APPS = "selected_apps"
                   const val CHANNEL_ID = "ag_proxy_vpn"
           
-                  @Volatile
-                  var isRunning: Boolean = false
+                  @Volatile var isRunning: Boolean = false
+                  @Volatile var startedAtMs: Long = 0L
               }
           
               private var tunInterface: ParcelFileDescriptor? = null
+              private var httpBridge: LocalHttpBridge? = null
           
               override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
                   if (intent?.action == ACTION_STOP) {
                       stopProxy()
                       return START_NOT_STICKY
                   }
+                  val proto = intent?.getStringExtra(EXTRA_PROTO)?.uppercase() ?: "SOCKS5"
                   val host = intent?.getStringExtra(EXTRA_HOST)?.trim().orEmpty()
                   val port = intent?.getIntExtra(EXTRA_PORT, 0) ?: 0
                   val user = intent?.getStringExtra(EXTRA_USER)?.trim().orEmpty()
                   val pass = intent?.getStringExtra(EXTRA_PASS)?.trim().orEmpty()
+                  val mode = intent?.getStringExtra(EXTRA_MODE) ?: "ALL"
+                  val apps = intent?.getStringArrayListExtra(EXTRA_APPS) ?: arrayListOf()
           
                   if (host.isEmpty() || port <= 0) {
                       stopProxy()
                       return START_NOT_STICKY
                   }
-                  startProxy(host, port, user, pass)
+                  startProxy(proto, host, port, user, pass, mode, apps)
                   return START_STICKY
               }
           
-              private fun startProxy(host: String, port: Int, user: String, pass: String) {
+              private fun startProxy(
+                  proto: String, host: String, port: Int, user: String, pass: String,
+                  mode: String, selectedApps: ArrayList<String>
+              ) {
                   stopTunnelOnly()
                   createNotifChannel()
-                  startForeground(1001, buildNotification("Connected to $host:$port"))
+                  startForeground(1001, buildNotification("$proto • $host:$port"))
+          
+                  var targetHost = host
+                  var targetPort = port
+                  var targetUser = user
+                  var targetPass = pass
+          
+                  if (proto == "HTTP") {
+                      val bridge = LocalHttpBridge(host, port, user, pass)
+                      targetPort = bridge.start()
+                      targetHost = "127.0.0.1"
+                      targetUser = ""
+                      targetPass = ""
+                      httpBridge = bridge
+                  }
           
                   val builder = Builder()
                       .setSession("AG PROXY")
                       .setMtu(8500)
                       .addAddress("198.18.0.1", 32)
                       .addRoute("0.0.0.0", 0)
-                      .addDnsServer("8.8.8.8")
                       .addDnsServer("1.1.1.1")
+                      .addDnsServer("8.8.8.8")
           
-                  try {
-                      builder.addDisallowedApplication(packageName)
-                  } catch (_: Exception) {
+                  if (mode == "SELECTED" && selectedApps.isNotEmpty()) {
+                      for (pkg in selectedApps) {
+                          if (pkg != packageName) {
+                              try { builder.addAllowedApplication(pkg) } catch (_: Exception) {}
+                          }
+                      }
+                  } else {
+                      try { builder.addDisallowedApplication(packageName) } catch (_: Exception) {}
                   }
           
                   val tun = builder.establish() ?: run {
@@ -179,8 +382,8 @@ jobs:
                   }
                   tunInterface = tun
           
-                  val authBlock = if (user.isNotEmpty()) {
-                      "  username: '${user.replace("'", "''")}'\n  password: '${pass.replace("'", "''")}'\n"
+                  val authBlock = if (targetUser.isNotEmpty()) {
+                      "  username: '${targetUser.replace("'", "''")}'\n  password: '${targetPass.replace("'", "''")}'\n"
                   } else {
                       ""
                   }
@@ -189,8 +392,8 @@ jobs:
           tunnel:
             mtu: 8500
           socks5:
-            port: $port
-            address: '$host'
+            port: $targetPort
+            address: '$targetHost'
             udp: 'udp'
           $authBlock
           misc:
@@ -201,22 +404,20 @@ jobs:
                   cfgFile.writeText(yaml)
           
                   TProxyService.TProxyStartService(cfgFile.absolutePath, tun.fd)
+                  startedAtMs = System.currentTimeMillis()
                   isRunning = true
               }
           
               private fun stopTunnelOnly() {
                   if (isRunning) {
-                      try {
-                          TProxyService.TProxyStopService()
-                      } catch (_: Exception) {
-                      }
+                      try { TProxyService.TProxyStopService() } catch (_: Exception) {}
                   }
-                  try {
-                      tunInterface?.close()
-                  } catch (_: Exception) {
-                  }
+                  try { httpBridge?.stop() } catch (_: Exception) {}
+                  httpBridge = null
+                  try { tunInterface?.close() } catch (_: Exception) {}
                   tunInterface = null
                   isRunning = false
+                  startedAtMs = 0L
               }
           
               private fun stopProxy() {
@@ -233,8 +434,7 @@ jobs:
               private fun createNotifChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       val ch = NotificationChannel(CHANNEL_ID, "AG PROXY VPN", NotificationManager.IMPORTANCE_LOW)
-                      val nm = getSystemService(NotificationManager::class.java)
-                      nm?.createNotificationChannel(ch)
+                      getSystemService(NotificationManager::class.java)?.createNotificationChannel(ch)
                   }
               }
           
@@ -249,7 +449,7 @@ jobs:
                   )
                   return NotificationCompat.Builder(this, CHANNEL_ID)
                       .setSmallIcon(R.drawable.ic_ag_logo)
-                      .setContentTitle("AG PROXY Active")
+                      .setContentTitle("AG PROXY Protected")
                       .setContentText(text)
                       .setOngoing(true)
                       .setContentIntent(openIntent)
@@ -259,104 +459,538 @@ jobs:
           }
           AGPROXY_EOF
           mkdir -p "app/src/main/java/com/agproxy/hub"
+          cat << 'AGPROXY_EOF' > "app/src/main/java/com/agproxy/hub/LocalHttpBridge.kt"
+          package com.agproxy.hub
+          
+          import android.util.Base64
+          import java.io.BufferedInputStream
+          import java.io.EOFException
+          import java.io.InputStream
+          import java.io.OutputStream
+          import java.net.InetAddress
+          import java.net.ServerSocket
+          import java.net.Socket
+          import java.util.concurrent.Executors
+          
+          class LocalHttpBridge(
+              private val upHost: String,
+              private val upPort: Int,
+              private val upUser: String,
+              private val upPass: String
+          ) {
+              private var server: ServerSocket? = null
+              private val pool = Executors.newCachedThreadPool()
+              @Volatile
+              private var running = false
+          
+              fun start(): Int {
+                  val ss = ServerSocket(0, 64, InetAddress.getByName("127.0.0.1"))
+                  server = ss
+                  running = true
+                  pool.execute {
+                      while (running) {
+                          try {
+                              val client = ss.accept()
+                              pool.execute { handleClient(client) }
+                          } catch (_: Exception) {
+                              if (!running) break
+                          }
+                      }
+                  }
+                  return ss.localPort
+              }
+          
+              fun stop() {
+                  running = false
+                  try { server?.close() } catch (_: Exception) {}
+                  server = null
+                  try { pool.shutdownNow() } catch (_: Exception) {}
+              }
+          
+              private fun handleClient(client: Socket) {
+                  var upstream: Socket? = null
+                  try {
+                      client.soTimeout = 15000
+                      val inp = BufferedInputStream(client.getInputStream())
+                      val out = client.getOutputStream()
+          
+                      val ver = inp.read()
+                      val nMethods = inp.read()
+                      if (ver != 5 || nMethods < 0) return
+                      readExact(inp, ByteArray(nMethods))
+                      out.write(byteArrayOf(5, 0))
+                      out.flush()
+          
+                      val hdr = ByteArray(4)
+                      readExact(inp, hdr)
+                      if (hdr[0].toInt() != 5 || hdr[1].toInt() != 1) {
+                          out.write(byteArrayOf(5, 7, 0, 1, 0, 0, 0, 0, 0, 0))
+                          return
+                      }
+                      val destHost = when (hdr[3].toInt() and 0xFF) {
+                          1 -> {
+                              val b = ByteArray(4)
+                              readExact(inp, b)
+                              InetAddress.getByAddress(b).hostAddress ?: ""
+                          }
+                          3 -> {
+                              val len = inp.read()
+                              val b = ByteArray(len)
+                              readExact(inp, b)
+                              String(b, Charsets.UTF_8)
+                          }
+                          4 -> {
+                              val b = ByteArray(16)
+                              readExact(inp, b)
+                              "[" + (InetAddress.getByAddress(b).hostAddress ?: "") + "]"
+                          }
+                          else -> return
+                      }
+                      val portBytes = ByteArray(2)
+                      readExact(inp, portBytes)
+                      val destPort = ((portBytes[0].toInt() and 0xFF) shl 8) or (portBytes[1].toInt() and 0xFF)
+          
+                      upstream = Socket(upHost, upPort)
+                      upstream.soTimeout = 0
+                      val upOut = upstream.getOutputStream()
+                      val upIn = BufferedInputStream(upstream.getInputStream())
+          
+                      val sb = StringBuilder()
+                      sb.append("CONNECT ").append(destHost).append(":").append(destPort).append(" HTTP/1.1\r\n")
+                      sb.append("Host: ").append(destHost).append(":").append(destPort).append("\r\n")
+                      if (upUser.isNotEmpty()) {
+                          val cred = Base64.encodeToString("$upUser:$upPass".toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+                          sb.append("Proxy-Authorization: Basic ").append(cred).append("\r\n")
+                      }
+                      sb.append("\r\n")
+                      upOut.write(sb.toString().toByteArray(Charsets.UTF_8))
+                      upOut.flush()
+          
+                      val statusLine = readLine(upIn)
+                      if (!statusLine.contains(" 200")) {
+                          out.write(byteArrayOf(5, 1, 0, 1, 0, 0, 0, 0, 0, 0))
+                          return
+                      }
+                      while (true) {
+                          val line = readLine(upIn)
+                          if (line.isEmpty()) break
+                      }
+          
+                      out.write(byteArrayOf(5, 0, 0, 1, 0, 0, 0, 0, 0, 0))
+                      out.flush()
+                      client.soTimeout = 0
+          
+                      val t = Thread { pipe(upIn, out) }
+                      t.start()
+                      pipe(inp, upOut)
+                      try { t.join(1000) } catch (_: Exception) {}
+                  } catch (_: Exception) {
+                  } finally {
+                      try { client.close() } catch (_: Exception) {}
+                      try { upstream?.close() } catch (_: Exception) {}
+                  }
+              }
+          
+              private fun readExact(inp: InputStream, buf: ByteArray) {
+                  var off = 0
+                  while (off < buf.size) {
+                      val r = inp.read(buf, off, buf.size - off)
+                      if (r <= 0) throw EOFException()
+                      off += r
+                  }
+              }
+          
+              private fun readLine(inp: InputStream): String {
+                  val sb = StringBuilder()
+                  while (true) {
+                      val c = inp.read()
+                      if (c == -1 || c == 10) break
+                      if (c != 13) sb.append(c.toChar())
+                  }
+                  return sb.toString()
+              }
+          
+              private fun pipe(inp: InputStream, out: OutputStream) {
+                  val buf = ByteArray(16384)
+                  try {
+                      while (true) {
+                          val n = inp.read(buf)
+                          if (n <= 0) break
+                          out.write(buf, 0, n)
+                          out.flush()
+                      }
+                  } catch (_: Exception) {}
+              }
+          }
+          AGPROXY_EOF
+          mkdir -p "app/src/main/java/com/agproxy/hub"
           cat << 'AGPROXY_EOF' > "app/src/main/java/com/agproxy/hub/MainActivity.kt"
           package com.agproxy.hub
           
           import android.app.Activity
+          import android.content.ClipData
+          import android.content.ClipboardManager
+          import android.content.Context
           import android.content.Intent
+          import android.content.pm.ApplicationInfo
+          import android.content.res.ColorStateList
           import android.graphics.Color
           import android.net.Uri
           import android.net.VpnService
           import android.os.Bundle
+          import android.os.Handler
+          import android.os.Looper
+          import android.text.Editable
+          import android.text.InputType
+          import android.text.TextWatcher
+          import android.view.View
+          import android.webkit.WebSettings
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import android.widget.ArrayAdapter
           import android.widget.Button
           import android.widget.EditText
+          import android.widget.LinearLayout
+          import android.widget.ListView
+          import android.widget.Switch
           import android.widget.TextView
           import android.widget.Toast
           import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AlertDialog
           import androidx.appcompat.app.AppCompatActivity
           import androidx.core.content.ContextCompat
+          import hev.htproxy.TProxyService
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.net.InetSocketAddress
+          import java.net.Proxy
+          import java.net.URL
+          import java.util.Locale
           
           class MainActivity : AppCompatActivity() {
           
-              private lateinit var etQuickPaste: EditText
-              private lateinit var etHost: EditText
-              private lateinit var etPort: EditText
+              private lateinit var tabConnect: View
+              private lateinit var tabSaved: View
+              private lateinit var tabApps: View
+              private lateinit var tabSettings: View
+              private lateinit var navTxtConnect: TextView
+              private lateinit var navTxtSaved: TextView
+              private lateinit var navTxtApps: TextView
+              private lateinit var navTxtSettings: TextView
+          
+              private lateinit var etProfileName: EditText
+              private lateinit var tvProtocol: TextView
+              private lateinit var etServerPort: EditText
+              private lateinit var swAuth: Switch
+              private lateinit var authFieldsBox: View
               private lateinit var etUser: EditText
               private lateinit var etPass: EditText
-              private lateinit var btnConnect: Button
-              private lateinit var tvStatusBadge: TextView
+              private lateinit var btnConnectMain: TextView
+              private lateinit var tvStatusLeft: TextView
+              private lateinit var tvMbUsage: TextView
+              private lateinit var ipCardBox: LinearLayout
+              private lateinit var tvIpBadge: TextView
+              private lateinit var tvIpFlagBig: TextView
+              private lateinit var tvIpMain: TextView
+              private lateinit var tvInfoCountry: TextView
+              private lateinit var tvInfoState: TextView
+              private lateinit var tvInfoIsp: TextView
+              private lateinit var tvInfoCity: TextView
+              private lateinit var tvInfoZip: TextView
+          
+              private lateinit var savedListContainer: LinearLayout
+              private lateinit var btnModeAll: Button
+              private lateinit var btnModeSel: Button
+              private lateinit var etAppSearch: EditText
+              private lateinit var lvApps: ListView
+              private lateinit var btnSaveApps: Button
+              private lateinit var tvSetMbDetail: TextView
+              private lateinit var wvBannerAd: WebView
+          
+              private var selectedProto = "SOCKS5"
+              private var passVisible = false
+              private var routingMode = "ALL"
+              private val selectedPackages = linkedSetOf<String>()
+              private var allInstalledApps = listOf<Pair<String, String>>()
+              private var filteredApps = listOf<Pair<String, String>>()
+              private var lastRxBytes = 0L
+              private var lastTxBytes = 0L
+          
+              private val uiHandler = Handler(Looper.getMainLooper())
+              private val statsTicker = object : Runnable {
+                  override fun run() {
+                      updateMbStats()
+                      uiHandler.postDelayed(this, 1000)
+                  }
+              }
           
               private val vpnPermLauncher = registerForActivityResult(
                   ActivityResultContracts.StartActivityForResult()
               ) { res ->
-                  if (res.resultCode == Activity.RESULT_OK) {
-                      startVpnNow()
-                  } else {
-                      Toast.makeText(this, "VPN permission denied", Toast.LENGTH_SHORT).show()
-                  }
+                  if (res.resultCode == Activity.RESULT_OK) startVpnNow()
+                  else Toast.makeText(this, "VPN permission denied", Toast.LENGTH_SHORT).show()
               }
           
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_main)
           
-                  etQuickPaste = findViewById(R.id.etQuickPaste)
-                  etHost = findViewById(R.id.etHost)
-                  etPort = findViewById(R.id.etPort)
+                  tabConnect = findViewById(R.id.tabConnect)
+                  tabSaved = findViewById(R.id.tabSaved)
+                  tabApps = findViewById(R.id.tabApps)
+                  tabSettings = findViewById(R.id.tabSettings)
+                  navTxtConnect = findViewById(R.id.navTxtConnect)
+                  navTxtSaved = findViewById(R.id.navTxtSaved)
+                  navTxtApps = findViewById(R.id.navTxtApps)
+                  navTxtSettings = findViewById(R.id.navTxtSettings)
+          
+                  etProfileName = findViewById(R.id.etProfileName)
+                  tvProtocol = findViewById(R.id.tvProtocol)
+                  etServerPort = findViewById(R.id.etServerPort)
+                  swAuth = findViewById(R.id.swAuth)
+                  authFieldsBox = findViewById(R.id.authFieldsBox)
                   etUser = findViewById(R.id.etUser)
                   etPass = findViewById(R.id.etPass)
-                  btnConnect = findViewById(R.id.btnConnect)
-                  tvStatusBadge = findViewById(R.id.tvStatusBadge)
+                  btnConnectMain = findViewById(R.id.btnConnectMain)
+                  tvStatusLeft = findViewById(R.id.tvStatusLeft)
+                  tvMbUsage = findViewById(R.id.tvMbUsage)
+                  ipCardBox = findViewById(R.id.ipCardBox)
+                  tvIpBadge = findViewById(R.id.tvIpBadge)
+                  tvIpFlagBig = findViewById(R.id.tvIpFlagBig)
+                  tvIpMain = findViewById(R.id.tvIpMain)
+                  tvInfoCountry = findViewById(R.id.tvInfoCountry)
+                  tvInfoState = findViewById(R.id.tvInfoState)
+                  tvInfoIsp = findViewById(R.id.tvInfoIsp)
+                  tvInfoCity = findViewById(R.id.tvInfoCity)
+                  tvInfoZip = findViewById(R.id.tvInfoZip)
           
-                  val prefs = getSharedPreferences("ag_proxy_prefs", MODE_PRIVATE)
-                  etHost.setText(prefs.getString("host", ""))
-                  etPort.setText(prefs.getString("port", ""))
-                  etUser.setText(prefs.getString("user", ""))
-                  etPass.setText(prefs.getString("pass", ""))
+                  savedListContainer = findViewById(R.id.savedListContainer)
+                  btnModeAll = findViewById(R.id.btnModeAll)
+                  btnModeSel = findViewById(R.id.btnModeSel)
+                  etAppSearch = findViewById(R.id.etAppSearch)
+                  lvApps = findViewById(R.id.lvApps)
+                  btnSaveApps = findViewById(R.id.btnSaveApps)
+                  tvSetMbDetail = findViewById(R.id.tvSetMbDetail)
+                  wvBannerAd = findViewById(R.id.wvBannerAd)
           
-                  findViewById<Button>(R.id.btnParse).setOnClickListener {
-                      parseAndFill(etQuickPaste.text.toString().trim())
-                  }
-          
-                  btnConnect.setOnClickListener {
-                      if (AgProxyVpnService.isRunning) {
-                          val stop = Intent(this, AgProxyVpnService::class.java).apply {
-                              action = AgProxyVpnService.ACTION_STOP
-                          }
-                          startService(stop)
-                          AgProxyVpnService.isRunning = false
-                          refreshUi()
-                      } else {
-                          val host = etHost.text.toString().trim()
-                          val port = etPort.text.toString().trim().toIntOrNull() ?: 0
-                          if (host.isEmpty() || port <= 0) {
-                              Toast.makeText(this, "Enter valid Server IP & Port", Toast.LENGTH_SHORT).show()
-                              return@setOnClickListener
-                          }
-                          savePrefs()
-                          val prep = VpnService.prepare(this)
-                          if (prep != null) {
-                              vpnPermLauncher.launch(prep)
-                          } else {
-                              startVpnNow()
-                          }
-                      }
-                  }
-          
-                  findViewById<Button>(R.id.btnBuyProxy).setOnClickListener {
-                      startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/agproxyhubbot")))
-                  }
-          
-                  refreshUi()
+                  loadPrefs()
+                  setupListeners()
+                  setupBannerAd()
+                  refreshConnectUi()
               }
           
               override fun onResume() {
                   super.onResume()
-                  refreshUi()
+                  refreshConnectUi()
+                  uiHandler.post(statsTicker)
               }
           
-              private fun parseAndFill(raw: String) {
-                  if (raw.isEmpty()) return
+              override fun onPause() {
+                  super.onPause()
+                  uiHandler.removeCallbacks(statsTicker)
+              }
+          
+              private fun setupBannerAd() {
+                  try {
+                      val ws = wvBannerAd.settings
+                      ws.javaScriptEnabled = true
+                      ws.domStorageEnabled = true
+                      ws.loadWithOverviewMode = true
+                      ws.useWideViewPort = true
+                      ws.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                      wvBannerAd.webViewClient = WebViewClient()
+                      val html = """
+          <!DOCTYPE html>
+          <html>
+          <head>
+          <meta name="viewport" content="width=728, initial-scale=0.49, maximum-scale=1.0, user-scalable=no" />
+          <style>html,body{margin:0;padding:0;background:#ffffff;overflow:hidden;display:flex;align-items:center;justify-content:center;width:100%;height:100%;}</style>
+          </head>
+          <body>
+          <script>
+            atOptions = {
+              'key' : '304a2826e41bd9ab75c493939cea2c2d',
+              'format' : 'iframe',
+              'height' : 90,
+              'width' : 728,
+              'params' : {}
+            };
+          </script>
+          <script data-cfasync="false" src="https://bicea.org/22/304a2826e41bd9ab75c493939cea2c2d"></script>
+          </body>
+          </html>
+          """.trimIndent()
+                      wvBannerAd.loadDataWithBaseURL("https://bicea.org/", html, "text/html", "UTF-8", null)
+                  } catch (_: Exception) {}
+              }
+          
+              private fun setupListeners() {
+                  findViewById<View>(R.id.navConnect).setOnClickListener { switchTab(0) }
+                  findViewById<View>(R.id.navSaved).setOnClickListener { switchTab(1) }
+                  findViewById<View>(R.id.navApps).setOnClickListener { switchTab(2) }
+                  findViewById<View>(R.id.navSettings).setOnClickListener { switchTab(3) }
+          
+                  findViewById<View>(R.id.boxProtocol).setOnClickListener {
+                      val opts = arrayOf("SOCKS5", "HTTP")
+                      AlertDialog.Builder(this)
+                          .setTitle("Select Protocol")
+                          .setItems(opts) { _, which ->
+                              selectedProto = opts[which]
+                              tvProtocol.text = "$selectedProto  ▾"
+                              saveCurrentPrefs()
+                          }.show()
+                  }
+          
+                  swAuth.setOnCheckedChangeListener { _, isChecked ->
+                      authFieldsBox.visibility = if (isChecked) View.VISIBLE else View.GONE
+                      saveCurrentPrefs()
+                  }
+          
+                  findViewById<View>(R.id.btnEyePass).setOnClickListener {
+                      passVisible = !passVisible
+                      etPass.inputType = if (passVisible)
+                          InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                      else
+                          InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                      etPass.setSelection(etPass.text.length)
+                  }
+          
+                  findViewById<View>(R.id.btnPasteOneTap).setOnClickListener {
+                      val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                      val clip = cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim().orEmpty()
+                      if (clip.isEmpty()) {
+                          Toast.makeText(this, "Clipboard is empty", Toast.LENGTH_SHORT).show()
+                          return@setOnClickListener
+                      }
+                      parseAndFillProxy(clip)
+                  }
+          
+                  findViewById<View>(R.id.btnClearTop).setOnClickListener {
+                      etServerPort.setText("")
+                      etUser.setText("")
+                      etPass.setText("")
+                      saveCurrentPrefs()
+                      Toast.makeText(this, "Fields cleared", Toast.LENGTH_SHORT).show()
+                  }
+          
+                  findViewById<View>(R.id.btnSaveTop).setOnClickListener { saveProfileToList() }
+          
+                  btnConnectMain.setOnClickListener {
+                      if (AgProxyVpnService.isRunning) {
+                          val stop = Intent(this, AgProxyVpnService::class.java).apply { action = AgProxyVpnService.ACTION_STOP }
+                          startService(stop)
+                          AgProxyVpnService.isRunning = false
+                          refreshConnectUi()
+                      } else {
+                          val hp = parseHostPort()
+                          if (hp == null) {
+                              Toast.makeText(this, "Enter valid Server:Port (e.g. proxy.h143.xyz:8080)", Toast.LENGTH_SHORT).show()
+                              return@setOnClickListener
+                          }
+                          saveCurrentPrefs()
+                          val prep = VpnService.prepare(this)
+                          if (prep != null) vpnPermLauncher.launch(prep) else startVpnNow()
+                      }
+                  }
+          
+                  tvMbUsage.setOnClickListener {
+                      val rxMb = lastRxBytes / 1048576.0
+                      val txMb = lastTxBytes / 1048576.0
+                      val totMb = (lastRxBytes + lastTxBytes) / 1048576.0
+                      AlertDialog.Builder(this)
+                          .setTitle("📊 AG PROXY — MB Usage")
+                          .setMessage(
+                              String.format(
+                                  Locale.US,
+                                  "↓ Download: %.2f MB\n↑ Upload: %.2f MB\n📦 Total Used: %.2f MB\n⏱ Session: %s",
+                                  rxMb, txMb, totMb, formatDuration()
+                              )
+                          )
+                          .setPositiveButton("OK", null)
+                          .show()
+                  }
+          
+                  findViewById<View>(R.id.btnRefreshIp).setOnClickListener { fetchLiveIpInfo() }
+          
+                  findViewById<View>(R.id.btnCopyIp).setOnClickListener {
+                      val ip = tvIpMain.text.toString().trim()
+                      if (ip.isNotEmpty() && ip != "--") {
+                          val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                          cm.setPrimaryClip(ClipData.newPlainText("IP", ip))
+                          Toast.makeText(this, "IP copied", Toast.LENGTH_SHORT).show()
+                      }
+                  }
+          
+                  btnModeAll.setOnClickListener {
+                      if (AgProxyVpnService.isRunning) { showDisconnectRequired(); return@setOnClickListener }
+                      routingMode = "ALL"
+                      refreshAppsModeUi()
+                  }
+                  btnModeSel.setOnClickListener {
+                      if (AgProxyVpnService.isRunning) { showDisconnectRequired(); return@setOnClickListener }
+                      routingMode = "SELECTED"
+                      refreshAppsModeUi()
+                  }
+                  btnSaveApps.setOnClickListener {
+                      if (AgProxyVpnService.isRunning) { showDisconnectRequired(); return@setOnClickListener }
+                      saveAppSelection()
+                      Toast.makeText(this, "Saved (${selectedPackages.size} apps)", Toast.LENGTH_SHORT).show()
+                  }
+          
+                  etAppSearch.addTextChangedListener(object : TextWatcher {
+                      override fun afterTextChanged(s: Editable?) { renderAppsList(s?.toString().orEmpty()) }
+                      override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                      override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                  })
+          
+                  findViewById<Button>(R.id.btnBuyStore).setOnClickListener {
+                      startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/agproxyhubbot")))
+                  }
+              }
+          
+              private fun switchTab(idx: Int) {
+                  tabConnect.visibility = if (idx == 0) View.VISIBLE else View.GONE
+                  tabSaved.visibility = if (idx == 1) View.VISIBLE else View.GONE
+                  tabApps.visibility = if (idx == 2) View.VISIBLE else View.GONE
+                  tabSettings.visibility = if (idx == 3) View.VISIBLE else View.GONE
+          
+                  val activeC = Color.parseColor("#0284C7")
+                  val idleC = Color.parseColor("#64748B")
+                  navTxtConnect.setTextColor(if (idx == 0) activeC else idleC)
+                  navTxtSaved.setTextColor(if (idx == 1) activeC else idleC)
+                  navTxtApps.setTextColor(if (idx == 2) activeC else idleC)
+                  navTxtSettings.setTextColor(if (idx == 3) activeC else idleC)
+          
+                  if (idx == 1) renderSavedProfiles()
+                  if (idx == 2) loadInstalledAppsIfNeeded()
+              }
+          
+              private fun showDisconnectRequired() {
+                  AlertDialog.Builder(this)
+                      .setTitle("Disconnect Required")
+                      .setMessage("Disconnect the proxy first, then change the app routing and apply the new selection.")
+                      .setPositiveButton("OK", null)
+                      .show()
+              }
+          
+              private fun parseHostPort(): Pair<String, Int>? {
+                  val raw = etServerPort.text.toString().trim()
+                  val parts = raw.split(":")
+                  if (parts.size < 2) return null
+                  val host = parts[0].trim()
+                  val port = parts[1].trim().toIntOrNull() ?: 0
+                  if (host.isEmpty() || port <= 0) return null
+                  return Pair(host, port)
+              }
+          
+              private fun parseAndFillProxy(raw: String) {
+                  if (raw.startsWith("http://", true) || raw.startsWith("https://", true)) {
+                      selectedProto = "HTTP"
+                      tvProtocol.text = "HTTP  ▾"
+                  } else if (raw.startsWith("socks", true)) {
+                      selectedProto = "SOCKS5"
+                      tvProtocol.text = "SOCKS5  ▾"
+                  }
                   val clean = raw.replace(Regex("^(socks5|socks4|http|https)://", RegexOption.IGNORE_CASE), "").trim()
                   var host = ""
                   var port = ""
@@ -378,323 +1012,1151 @@ jobs:
                       pass = if (p.size > 3) p.subList(3, p.size).joinToString(":") else ""
                   }
                   if (host.isNotEmpty() && port.isNotEmpty()) {
-                      etHost.setText(host)
-                      etPort.setText(port)
-                      etUser.setText(user)
-                      etPass.setText(pass)
-                      savePrefs()
-                      Toast.makeText(this, "Proxy loaded!", Toast.LENGTH_SHORT).show()
+                      etServerPort.setText("$host:$port")
+                      if (user.isNotEmpty()) {
+                          swAuth.isChecked = true
+                          etUser.setText(user)
+                          etPass.setText(pass)
+                      }
+                      saveCurrentPrefs()
+                      Toast.makeText(this, "✅ Proxy pasted!", Toast.LENGTH_SHORT).show()
                   } else {
-                      Toast.makeText(this, "Use format: host:port:user:pass", Toast.LENGTH_SHORT).show()
+                      Toast.makeText(this, "Format: host:port:user:pass", Toast.LENGTH_SHORT).show()
                   }
               }
           
-              private fun savePrefs() {
-                  getSharedPreferences("ag_proxy_prefs", MODE_PRIVATE).edit()
-                      .putString("host", etHost.text.toString().trim())
-                      .putString("port", etPort.text.toString().trim())
+              private fun startVpnNow() {
+                  val hp = parseHostPort() ?: return
+                  val user = if (swAuth.isChecked) etUser.text.toString().trim() else ""
+                  val pass = if (swAuth.isChecked) etPass.text.toString().trim() else ""
+                  val intent = Intent(this, AgProxyVpnService::class.java).apply {
+                      action = AgProxyVpnService.ACTION_START
+                      putExtra(AgProxyVpnService.EXTRA_PROTO, selectedProto)
+                      putExtra(AgProxyVpnService.EXTRA_HOST, hp.first)
+                      putExtra(AgProxyVpnService.EXTRA_PORT, hp.second)
+                      putExtra(AgProxyVpnService.EXTRA_USER, user)
+                      putExtra(AgProxyVpnService.EXTRA_PASS, pass)
+                      putExtra(AgProxyVpnService.EXTRA_MODE, routingMode)
+                      putStringArrayListExtra(AgProxyVpnService.EXTRA_APPS, ArrayList(selectedPackages))
+                  }
+                  ContextCompat.startForegroundService(this, intent)
+                  AgProxyVpnService.isRunning = true
+                  AgProxyVpnService.startedAtMs = System.currentTimeMillis()
+                  refreshConnectUi()
+                  tvIpMain.text = "Checking..."
+                  uiHandler.postDelayed({ fetchLiveIpInfo() }, 2200)
+              }
+          
+              private fun countryCodeToFlag(cc: String): String {
+                  val code = cc.uppercase(Locale.US)
+                  if (code.length != 2) return "🌐"
+                  val first = Character.codePointAt(code, 0) - 0x41 + 0x1F1E6
+                  val second = Character.codePointAt(code, 1) - 0x41 + 0x1F1E6
+                  return String(Character.toChars(first)) + String(Character.toChars(second))
+              }
+          
+              private fun fetchLiveIpInfo() {
+                  tvIpMain.text = "Checking..."
+                  Thread {
+                      try {
+                          val hp = parseHostPort()
+                          val conn = if (AgProxyVpnService.isRunning && hp != null && selectedProto == "SOCKS5") {
+                              val u = if (swAuth.isChecked) etUser.text.toString().trim() else ""
+                              val p = if (swAuth.isChecked) etPass.text.toString().trim() else ""
+                              if (u.isNotEmpty()) {
+                                  java.net.Authenticator.setDefault(object : java.net.Authenticator() {
+                                      override fun getPasswordAuthentication(): java.net.PasswordAuthentication {
+                                          return java.net.PasswordAuthentication(u, p.toCharArray())
+                                      }
+                                  })
+                              }
+                              val px = Proxy(Proxy.Type.SOCKS, InetSocketAddress(hp.first, hp.second))
+                              URL("http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,zip,isp,as,query").openConnection(px)
+                          } else {
+                              URL("http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,zip,isp,as,query").openConnection()
+                          }
+                          conn.connectTimeout = 8000
+                          conn.readTimeout = 8000
+                          val body = conn.getInputStream().bufferedReader().readText()
+                          val o = JSONObject(body)
+                          val ip = o.optString("query", "--")
+                          val cc = o.optString("countryCode", "")
+                          val flag = countryCodeToFlag(cc)
+                          val state = o.optString("regionName", "--").ifEmpty { "--" }
+                          val isp = o.optString("as", o.optString("isp", "--")).ifEmpty { "--" }
+                          val city = o.optString("city", "--").ifEmpty { "--" }
+                          val zip = o.optString("zip", "N/A").ifEmpty { "N/A" }
+          
+                          runOnUiThread {
+                              tvIpFlagBig.text = flag
+                              tvIpMain.text = ip
+                              tvInfoCountry.text = "$flag $cc"
+                              tvInfoState.text = state
+                              tvInfoIsp.text = isp
+                              tvInfoCity.text = city
+                              tvInfoZip.text = zip
+                          }
+                      } catch (_: Exception) {
+                          runOnUiThread { tvIpMain.text = "Check failed" }
+                      }
+                  }.start()
+              }
+          
+              private fun updateMbStats() {
+                  if (!AgProxyVpnService.isRunning) return
+                  try {
+                      val st = TProxyService.TProxyGetStats()
+                      if (st != null && st.size >= 4) {
+                          lastTxBytes = st[1]
+                          lastRxBytes = st[3]
+                          val totMb = (lastRxBytes + lastTxBytes) / 1048576.0
+                          tvMbUsage.text = String.format(Locale.US, "📊 %.2f MB", totMb)
+                          tvSetMbDetail.text = String.format(
+                              Locale.US,
+                              "↓ Download: %.2f MB\n↑ Upload: %.2f MB\n📦 Total Used: %.2f MB\n⏱ Session Time: %s",
+                              lastRxBytes / 1048576.0,
+                              lastTxBytes / 1048576.0,
+                              totMb,
+                              formatDuration()
+                          )
+                      }
+                  } catch (_: Exception) {}
+              }
+          
+              private fun formatDuration(): String {
+                  if (!AgProxyVpnService.isRunning || AgProxyVpnService.startedAtMs <= 0L) return "00:00:00"
+                  val sec = ((System.currentTimeMillis() - AgProxyVpnService.startedAtMs) / 1000L).coerceAtLeast(0L)
+                  return String.format(Locale.US, "%02d:%02d:%02d", sec / 3600, (sec % 3600) / 60, sec % 60)
+              }
+          
+              private fun refreshConnectUi() {
+                  if (AgProxyVpnService.isRunning) {
+                      btnConnectMain.text = "■ Disconnect"
+                      btnConnectMain.setBackgroundResource(R.drawable.bg_btn_disconnect)
+                      tvStatusLeft.text = "● Connected"
+                      tvStatusLeft.setTextColor(Color.parseColor("#059669"))
+                      ipCardBox.setBackgroundResource(R.drawable.bg_ip_connected)
+                      tvIpBadge.text = "● Connected"
+                      tvIpBadge.setTextColor(Color.parseColor("#6EE7B7"))
+                  } else {
+                      btnConnectMain.text = "• Connect"
+                      btnConnectMain.setBackgroundResource(R.drawable.bg_btn_connect)
+                      tvStatusLeft.text = "● Ready to connect"
+                      tvStatusLeft.setTextColor(Color.parseColor("#0284C7"))
+                      ipCardBox.setBackgroundResource(R.drawable.bg_ip_idle)
+                      tvIpBadge.text = "● Disconnected"
+                      tvIpBadge.setTextColor(Color.parseColor("#93C5FD"))
+                  }
+              }
+          
+              private fun loadPrefs() {
+                  val prefs = getSharedPreferences("ag_proxy_v3", MODE_PRIVATE)
+                  etProfileName.setText(prefs.getString("profile", "Default Profile"))
+                  selectedProto = prefs.getString("proto", "SOCKS5") ?: "SOCKS5"
+                  tvProtocol.text = "$selectedProto  ▾"
+                  etServerPort.setText(prefs.getString("server_port", ""))
+                  swAuth.isChecked = prefs.getBoolean("auth", true)
+                  authFieldsBox.visibility = if (swAuth.isChecked) View.VISIBLE else View.GONE
+                  etUser.setText(prefs.getString("user", ""))
+                  etPass.setText(prefs.getString("pass", ""))
+                  routingMode = prefs.getString("routing_mode", "ALL") ?: "ALL"
+                  val savedApps = prefs.getStringSet("selected_apps", emptySet()) ?: emptySet()
+                  selectedPackages.clear()
+                  selectedPackages.addAll(savedApps)
+                  refreshAppsModeUi()
+              }
+          
+              private fun saveCurrentPrefs() {
+                  getSharedPreferences("ag_proxy_v3", MODE_PRIVATE).edit()
+                      .putString("profile", etProfileName.text.toString().trim().ifEmpty { "Default Profile" })
+                      .putString("proto", selectedProto)
+                      .putString("server_port", etServerPort.text.toString().trim())
+                      .putBoolean("auth", swAuth.isChecked)
                       .putString("user", etUser.text.toString().trim())
                       .putString("pass", etPass.text.toString().trim())
                       .apply()
               }
           
-              private fun startVpnNow() {
-                  val intent = Intent(this, AgProxyVpnService::class.java).apply {
-                      action = AgProxyVpnService.ACTION_START
-                      putExtra(AgProxyVpnService.EXTRA_HOST, etHost.text.toString().trim())
-                      putExtra(AgProxyVpnService.EXTRA_PORT, etPort.text.toString().trim().toIntOrNull() ?: 0)
-                      putExtra(AgProxyVpnService.EXTRA_USER, etUser.text.toString().trim())
-                      putExtra(AgProxyVpnService.EXTRA_PASS, etPass.text.toString().trim())
-                  }
-                  ContextCompat.startForegroundService(this, intent)
-                  AgProxyVpnService.isRunning = true
-                  refreshUi()
+              private fun saveAppSelection() {
+                  getSharedPreferences("ag_proxy_v3", MODE_PRIVATE).edit()
+                      .putString("routing_mode", routingMode)
+                      .putStringSet("selected_apps", selectedPackages.toSet())
+                      .apply()
               }
           
-              private fun refreshUi() {
-                  if (AgProxyVpnService.isRunning) {
-                      btnConnect.text = "🛑 DISCONNECT AG PROXY"
-                      btnConnect.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#EF4444"))
-                      tvStatusBadge.text = "● CONNECTED"
-                      tvStatusBadge.setTextColor(Color.parseColor("#22C55E"))
-                  } else {
-                      btnConnect.text = "⚡ CONNECT AG PROXY"
-                      btnConnect.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#22C55E"))
-                      tvStatusBadge.text = "● OFF"
-                      tvStatusBadge.setTextColor(Color.parseColor("#EF4444"))
+              private fun saveProfileToList() {
+                  val sp = etServerPort.text.toString().trim()
+                  if (sp.isEmpty()) {
+                      Toast.makeText(this, "Enter Server:Port first", Toast.LENGTH_SHORT).show()
+                      return
                   }
+                  saveCurrentPrefs()
+                  val prefs = getSharedPreferences("ag_proxy_v3", MODE_PRIVATE)
+                  val arr = JSONArray(prefs.getString("saved_list", "[]") ?: "[]")
+                  val obj = JSONObject()
+                  obj.put("name", etProfileName.text.toString().trim().ifEmpty { "Default Profile" })
+                  obj.put("proto", selectedProto)
+                  obj.put("sp", sp)
+                  obj.put("auth", swAuth.isChecked)
+                  obj.put("user", etUser.text.toString().trim())
+                  obj.put("pass", etPass.text.toString().trim())
+                  arr.put(obj)
+                  prefs.edit().putString("saved_list", arr.toString()).apply()
+                  Toast.makeText(this, "Profile saved!", Toast.LENGTH_SHORT).show()
+              }
+          
+              private fun renderSavedProfiles() {
+                  savedListContainer.removeAllViews()
+                  val prefs = getSharedPreferences("ag_proxy_v3", MODE_PRIVATE)
+                  val arr = JSONArray(prefs.getString("saved_list", "[]") ?: "[]")
+                  if (arr.length() == 0) {
+                      val tv = TextView(this)
+                      tv.text = "No saved profiles yet. Tap 💾 on Connect tab to save."
+                      tv.setTextColor(Color.parseColor("#64748B"))
+                      savedListContainer.addView(tv)
+                      return
+                  }
+                  for (i in 0 until arr.length()) {
+                      val o = arr.getJSONObject(i)
+                      val card = LinearLayout(this)
+                      card.orientation = LinearLayout.VERTICAL
+                      card.setBackgroundResource(R.drawable.bg_white_card)
+                      card.setPadding(36, 30, 36, 30)
+                      val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                      lp.bottomMargin = 24
+                      card.layoutParams = lp
+          
+                      val title = TextView(this)
+                      title.text = "${o.optString("name")}   [${o.optString("proto")}]"
+                      title.setTextColor(Color.parseColor("#0F172A"))
+                      title.textSize = 15f
+                      title.setTypeface(null, android.graphics.Typeface.BOLD)
+                      card.addView(title)
+          
+                      val sub = TextView(this)
+                      sub.text = o.optString("sp")
+                      sub.setTextColor(Color.parseColor("#64748B"))
+                      sub.textSize = 13f
+                      card.addView(sub)
+          
+                      val row = LinearLayout(this)
+                      row.orientation = LinearLayout.HORIZONTAL
+                      val rlp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                      rlp.topMargin = 20
+                      row.layoutParams = rlp
+          
+                      val btnSet = Button(this)
+                      btnSet.text = "Set"
+                      btnSet.isAllCaps = false
+                      btnSet.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#0284C7"))
+                      btnSet.setTextColor(Color.WHITE)
+                      btnSet.setOnClickListener {
+                          etProfileName.setText(o.optString("name"))
+                          selectedProto = o.optString("proto", "SOCKS5")
+                          tvProtocol.text = "$selectedProto  ▾"
+                          etServerPort.setText(o.optString("sp"))
+                          swAuth.isChecked = o.optBoolean("auth", true)
+                          etUser.setText(o.optString("user"))
+                          etPass.setText(o.optString("pass"))
+                          saveCurrentPrefs()
+                          switchTab(0)
+                          Toast.makeText(this, "Loaded profile!", Toast.LENGTH_SHORT).show()
+                      }
+          
+                      val btnDel = Button(this)
+                      btnDel.text = "Delete"
+                      btnDel.isAllCaps = false
+                      btnDel.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEE2E2"))
+                      btnDel.setTextColor(Color.parseColor("#DC2626"))
+                      btnDel.setOnClickListener {
+                          val next = JSONArray()
+                          for (j in 0 until arr.length()) if (j != i) next.put(arr.getJSONObject(j))
+                          prefs.edit().putString("saved_list", next.toString()).apply()
+                          renderSavedProfiles()
+                      }
+          
+                      row.addView(btnSet, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                      row.addView(btnDel, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                      card.addView(row)
+                      savedListContainer.addView(card)
+                  }
+              }
+          
+              private fun refreshAppsModeUi() {
+                  if (routingMode == "ALL") {
+                      btnModeAll.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#0284C7"))
+                      btnModeAll.setTextColor(Color.WHITE)
+                      btnModeSel.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E2E8F0"))
+                      btnModeSel.setTextColor(Color.parseColor("#0F172A"))
+                  } else {
+                      btnModeSel.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#0284C7"))
+                      btnModeSel.setTextColor(Color.WHITE)
+                      btnModeAll.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E2E8F0"))
+                      btnModeAll.setTextColor(Color.parseColor("#0F172A"))
+                  }
+              }
+          
+              private fun loadInstalledAppsIfNeeded() {
+                  if (allInstalledApps.isNotEmpty()) {
+                      renderAppsList(etAppSearch.text.toString())
+                      return
+                  }
+                  Thread {
+                      val pm = packageManager
+                      val list = pm.getInstalledApplications(0)
+                          .filter { (it.flags and ApplicationInfo.FLAG_SYSTEM) == 0 && it.packageName != packageName }
+                          .map { Pair(pm.getApplicationLabel(it).toString(), it.packageName) }
+                          .sortedBy { it.first.lowercase(Locale.US) }
+                      allInstalledApps = list
+                      runOnUiThread { renderAppsList(etAppSearch.text.toString()) }
+                  }.start()
+              }
+          
+              private fun renderAppsList(query: String) {
+                  val q = query.trim().lowercase(Locale.US)
+                  filteredApps = if (q.isEmpty()) allInstalledApps
+                  else allInstalledApps.filter { it.first.lowercase(Locale.US).contains(q) || it.second.lowercase(Locale.US).contains(q) }
+          
+                  val labels = filteredApps.map { (name, pkg) ->
+                      val mark = if (selectedPackages.contains(pkg)) "☑️ " else "⬜ "
+                      "$mark$name\n$pkg"
+                  }
+                  lvApps.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, labels)
+                  lvApps.setOnItemClickListener { _, _, pos, _ ->
+                      if (AgProxyVpnService.isRunning) { showDisconnectRequired(); return@setOnItemClickListener }
+                      val pkg = filteredApps[pos].second
+                      if (selectedPackages.contains(pkg)) selectedPackages.remove(pkg) else selectedPackages.add(pkg)
+                      btnSaveApps.text = "💾 Save (${selectedPackages.size})"
+                      renderAppsList(etAppSearch.text.toString())
+                  }
+                  btnSaveApps.text = "💾 Save (${selectedPackages.size})"
               }
           }
           AGPROXY_EOF
           mkdir -p "app/src/main/res/drawable"
-          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_card.xml"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_btn_connect.xml"
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <solid android:color="#162033" />
-              <stroke android:width="1dp" android:color="#263449" />
-              <corners android:radius="16dp" />
+              <gradient android:angle="0" android:startColor="#0284C7" android:endColor="#0EA5E9" />
+              <corners android:radius="14dp" />
           </shape>
           AGPROXY_EOF
           mkdir -p "app/src/main/res/drawable"
-          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_input.xml"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_btn_disconnect.xml"
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <solid android:color="#0F172A" />
-              <stroke android:width="1dp" android:color="#334155" />
+              <gradient android:angle="0" android:startColor="#DC2626" android:endColor="#EF4444" />
+              <corners android:radius="14dp" />
+          </shape>
+          AGPROXY_EOF
+          mkdir -p "app/src/main/res/drawable"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_field.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#F8FAFC" />
+              <stroke android:width="1dp" android:color="#CBD5E1" />
               <corners android:radius="12dp" />
           </shape>
           AGPROXY_EOF
           mkdir -p "app/src/main/res/drawable"
-          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/ic_ag_logo.xml"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_icon_btn.xml"
           <?xml version="1.0" encoding="utf-8"?>
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp"
-              android:height="108dp"
-              android:viewportWidth="108"
-              android:viewportHeight="108">
-              <path android:fillColor="#0F172A" android:pathData="M0,0h108v108h-108z" />
-              <path android:fillColor="#2563EB" android:pathData="M54,14L88,30V54C88,74 72,89 54,96C36,89 20,74 20,54V30L54,14Z" />
-              <path android:fillColor="#22C55E" android:pathData="M54,24L78,35V53C78,68 67,79 54,85C41,79 30,68 30,53V35L54,24Z" />
-              <path android:fillColor="#FFFFFF" android:pathData="M48,66L38,56L42,52L48,58L66,40L70,44L48,66Z" />
-          </vector>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#FFFFFF" />
+              <stroke android:width="1dp" android:color="#E2E8F0" />
+              <corners android:radius="12dp" />
+          </shape>
+          AGPROXY_EOF
+          mkdir -p "app/src/main/res/drawable"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_ip_connected.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <gradient android:angle="135" android:startColor="#064E3B" android:endColor="#0F766E" />
+              <corners android:radius="18dp" />
+          </shape>
+          AGPROXY_EOF
+          mkdir -p "app/src/main/res/drawable"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_ip_idle.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <gradient android:angle="135" android:startColor="#0C243C" android:endColor="#103654" />
+              <corners android:radius="18dp" />
+          </shape>
+          AGPROXY_EOF
+          mkdir -p "app/src/main/res/drawable"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_pill_green.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#DCFCE7" />
+              <corners android:radius="99dp" />
+          </shape>
+          AGPROXY_EOF
+          mkdir -p "app/src/main/res/drawable"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_pill_light.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#E0F2FE" />
+              <corners android:radius="99dp" />
+          </shape>
+          AGPROXY_EOF
+          mkdir -p "app/src/main/res/drawable"
+          cat << 'AGPROXY_EOF' > "app/src/main/res/drawable/bg_white_card.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#FFFFFF" />
+              <stroke android:width="1dp" android:color="#E2E8F0" />
+              <corners android:radius="18dp" />
+          </shape>
           AGPROXY_EOF
           mkdir -p "app/src/main/res/layout"
           cat << 'AGPROXY_EOF' > "app/src/main/res/layout/activity_main.xml"
           <?xml version="1.0" encoding="utf-8"?>
-          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:background="#0B1120"
-              android:fillViewport="true">
+              android:background="#F4F7FB"
+              android:orientation="vertical">
           
-              <LinearLayout
+              <FrameLayout
                   android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:orientation="vertical"
-                  android:padding="20dp">
+                  android:layout_height="0dp"
+                  android:layout_weight="1">
           
-                  <!-- Header -->
-                  <LinearLayout
+                  <!-- TAB 1: CONNECT -->
+                  <ScrollView
+                      android:id="@+id/tabConnect"
                       android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:gravity="center_vertical"
-                      android:orientation="horizontal"
-                      android:paddingBottom="16dp">
-          
-                      <ImageView
-                          android:layout_width="42dp"
-                          android:layout_height="42dp"
-                          android:src="@drawable/ic_ag_logo" />
+                      android:layout_height="match_parent"
+                      android:fillViewport="true">
           
                       <LinearLayout
-                          android:layout_width="0dp"
+                          android:layout_width="match_parent"
                           android:layout_height="wrap_content"
-                          android:layout_marginStart="12dp"
-                          android:layout_weight="1"
-                          android:orientation="vertical">
+                          android:orientation="vertical"
+                          android:padding="14dp">
+          
+                          <!-- Header with User Owl Logo -->
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:gravity="center_vertical"
+                              android:orientation="horizontal"
+                              android:paddingBottom="12dp">
+          
+                              <ImageView
+                                  android:layout_width="42dp"
+                                  android:layout_height="42dp"
+                                  android:src="@drawable/ic_ag_logo" />
+          
+                              <LinearLayout
+                                  android:layout_width="0dp"
+                                  android:layout_height="wrap_content"
+                                  android:layout_marginStart="10dp"
+                                  android:layout_weight="1"
+                                  android:orientation="vertical">
+          
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="AG PROXY"
+                                      android:textColor="#0F172A"
+                                      android:textSize="20sp"
+                                      android:textStyle="bold" />
+          
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Secure • Fast • Reliable"
+                                      android:textColor="#64748B"
+                                      android:textSize="11sp" />
+                              </LinearLayout>
+          
+                              <TextView
+                                  android:id="@+id/btnClearTop"
+                                  android:layout_width="42dp"
+                                  android:layout_height="42dp"
+                                  android:layout_marginEnd="8dp"
+                                  android:background="@drawable/bg_icon_btn"
+                                  android:clickable="true"
+                                  android:focusable="true"
+                                  android:gravity="center"
+                                  android:text="🗑"
+                                  android:textSize="17sp" />
+          
+                              <TextView
+                                  android:id="@+id/btnSaveTop"
+                                  android:layout_width="46dp"
+                                  android:layout_height="42dp"
+                                  android:background="@drawable/bg_btn_connect"
+                                  android:clickable="true"
+                                  android:focusable="true"
+                                  android:gravity="center"
+                                  android:text="💾"
+                                  android:textColor="#FFFFFF"
+                                  android:textSize="17sp" />
+                          </LinearLayout>
+          
+                          <!-- Config Card -->
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_marginBottom="12dp"
+                              android:background="@drawable/bg_white_card"
+                              android:orientation="vertical"
+                              android:padding="14dp">
+          
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:layout_marginBottom="10dp"
+                                  android:orientation="horizontal">
+          
+                                  <LinearLayout
+                                      android:layout_width="0dp"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginEnd="6dp"
+                                      android:layout_weight="1"
+                                      android:background="@drawable/bg_field"
+                                      android:orientation="vertical"
+                                      android:padding="8dp">
+                                      <TextView
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Profile"
+                                          android:textColor="#64748B"
+                                          android:textSize="11sp" />
+                                      <EditText
+                                          android:id="@+id/etProfileName"
+                                          android:layout_width="match_parent"
+                                          android:layout_height="wrap_content"
+                                          android:background="@null"
+                                          android:singleLine="true"
+                                          android:text="Default Profile"
+                                          android:textColor="#0F172A"
+                                          android:textSize="14sp"
+                                          android:textStyle="bold" />
+                                  </LinearLayout>
+          
+                                  <LinearLayout
+                                      android:id="@+id/boxProtocol"
+                                      android:layout_width="0dp"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginStart="6dp"
+                                      android:layout_weight="1"
+                                      android:background="@drawable/bg_field"
+                                      android:clickable="true"
+                                      android:focusable="true"
+                                      android:orientation="vertical"
+                                      android:padding="8dp">
+                                      <TextView
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Protocol"
+                                          android:textColor="#64748B"
+                                          android:textSize="11sp" />
+                                      <TextView
+                                          android:id="@+id/tvProtocol"
+                                          android:layout_width="match_parent"
+                                          android:layout_height="wrap_content"
+                                          android:text="SOCKS5  ▾"
+                                          android:textColor="#0F172A"
+                                          android:textSize="14sp"
+                                          android:textStyle="bold" />
+                                  </LinearLayout>
+                              </LinearLayout>
+          
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:layout_marginBottom="10dp"
+                                  android:background="@drawable/bg_field"
+                                  android:gravity="center_vertical"
+                                  android:orientation="horizontal"
+                                  android:padding="10dp">
+          
+                                  <LinearLayout
+                                      android:layout_width="0dp"
+                                      android:layout_height="wrap_content"
+                                      android:layout_weight="1"
+                                      android:orientation="vertical">
+                                      <TextView
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Server : Port"
+                                          android:textColor="#64748B"
+                                          android:textSize="11sp" />
+                                      <EditText
+                                          android:id="@+id/etServerPort"
+                                          android:layout_width="match_parent"
+                                          android:layout_height="wrap_content"
+                                          android:background="@null"
+                                          android:hint="e.g. proxy.h143.xyz:8080"
+                                          android:singleLine="true"
+                                          android:textColor="#0F172A"
+                                          android:textColorHint="#94A3B8"
+                                          android:textSize="14sp"
+                                          android:textStyle="bold" />
+                                  </LinearLayout>
+          
+                                  <TextView
+                                      android:id="@+id/btnPasteOneTap"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:background="@drawable/bg_pill_light"
+                                      android:clickable="true"
+                                      android:focusable="true"
+                                      android:paddingLeft="12dp"
+                                      android:paddingRight="12dp"
+                                      android:paddingTop="8dp"
+                                      android:paddingBottom="8dp"
+                                      android:text="📋 Paste"
+                                      android:textColor="#0284C7"
+                                      android:textSize="13sp"
+                                      android:textStyle="bold" />
+                              </LinearLayout>
+          
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:layout_marginBottom="10dp"
+                                  android:gravity="center_vertical"
+                                  android:orientation="horizontal">
+          
+                                  <TextView
+                                      android:layout_width="0dp"
+                                      android:layout_height="wrap_content"
+                                      android:layout_weight="1"
+                                      android:text="Authentication required"
+                                      android:textColor="#0F172A"
+                                      android:textSize="14sp"
+                                      android:textStyle="bold" />
+          
+                                  <Switch
+                                      android:id="@+id/swAuth"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:checked="true" />
+                              </LinearLayout>
+          
+                              <LinearLayout
+                                  android:id="@+id/authFieldsBox"
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical">
+          
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginBottom="8dp"
+                                      android:background="@drawable/bg_field"
+                                      android:orientation="vertical"
+                                      android:padding="10dp">
+                                      <TextView
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Username"
+                                          android:textColor="#64748B"
+                                          android:textSize="11sp" />
+                                      <EditText
+                                          android:id="@+id/etUser"
+                                          android:layout_width="match_parent"
+                                          android:layout_height="wrap_content"
+                                          android:background="@null"
+                                          android:hint="proxyuser"
+                                          android:singleLine="true"
+                                          android:textColor="#0F172A"
+                                          android:textColorHint="#94A3B8"
+                                          android:textSize="14sp" />
+                                  </LinearLayout>
+          
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:background="@drawable/bg_field"
+                                      android:gravity="center_vertical"
+                                      android:orientation="horizontal"
+                                      android:padding="10dp">
+                                      <LinearLayout
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:orientation="vertical">
+                                          <TextView
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:text="Password"
+                                              android:textColor="#64748B"
+                                              android:textSize="11sp" />
+                                          <EditText
+                                              android:id="@+id/etPass"
+                                              android:layout_width="match_parent"
+                                              android:layout_height="wrap_content"
+                                              android:background="@null"
+                                              android:hint="••••••••"
+                                              android:inputType="textPassword"
+                                              android:singleLine="true"
+                                              android:textColor="#0F172A"
+                                              android:textColorHint="#94A3B8"
+                                              android:textSize="14sp" />
+                                      </LinearLayout>
+                                      <TextView
+                                          android:id="@+id/btnEyePass"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:clickable="true"
+                                          android:focusable="true"
+                                          android:padding="6dp"
+                                          android:text="👁"
+                                          android:textSize="16sp" />
+                                  </LinearLayout>
+                              </LinearLayout>
+                          </LinearLayout>
           
                           <TextView
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content"
-                              android:text="AG PROXY"
+                              android:id="@+id/btnConnectMain"
+                              android:layout_width="match_parent"
+                              android:layout_height="52dp"
+                              android:layout_marginBottom="10dp"
+                              android:background="@drawable/bg_btn_connect"
+                              android:clickable="true"
+                              android:focusable="true"
+                              android:gravity="center"
+                              android:text="• Connect"
                               android:textColor="#FFFFFF"
-                              android:textSize="22sp"
+                              android:textSize="16sp"
                               android:textStyle="bold" />
           
-                          <TextView
-                              android:layout_width="wrap_content"
+                          <!-- Status + Live MB Check Bar -->
+                          <LinearLayout
+                              android:layout_width="match_parent"
                               android:layout_height="wrap_content"
-                              android:text="Fast SOCKS5 Proxy Client • No Root"
-                              android:textColor="#94A3B8"
+                              android:layout_marginBottom="10dp"
+                              android:background="@drawable/bg_white_card"
+                              android:gravity="center_vertical"
+                              android:orientation="horizontal"
+                              android:paddingLeft="14dp"
+                              android:paddingRight="12dp"
+                              android:paddingTop="10dp"
+                              android:paddingBottom="10dp">
+          
+                              <TextView
+                                  android:id="@+id/tvStatusLeft"
+                                  android:layout_width="0dp"
+                                  android:layout_height="wrap_content"
+                                  android:layout_weight="1"
+                                  android:text="● Ready to connect"
+                                  android:textColor="#0284C7"
+                                  android:textSize="13sp"
+                                  android:textStyle="bold" />
+          
+                              <TextView
+                                  android:id="@+id/tvMbUsage"
+                                  android:layout_width="wrap_content"
+                                  android:layout_height="wrap_content"
+                                  android:background="@drawable/bg_pill_green"
+                                  android:clickable="true"
+                                  android:focusable="true"
+                                  android:paddingLeft="10dp"
+                                  android:paddingRight="10dp"
+                                  android:paddingTop="5dp"
+                                  android:paddingBottom="5dp"
+                                  android:text="📊 0.00 MB"
+                                  android:textColor="#047857"
+                                  android:textSize="12sp"
+                                  android:textStyle="bold" />
+                          </LinearLayout>
+          
+                          <!-- Rich IP + Country Flag + State/ISP/City/ZIP Card -->
+                          <LinearLayout
+                              android:id="@+id/ipCardBox"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:background="@drawable/bg_ip_idle"
+                              android:orientation="vertical"
+                              android:padding="16dp">
+          
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:gravity="center_vertical"
+                                  android:orientation="horizontal">
+          
+                                  <TextView
+                                      android:id="@+id/tvIpBadge"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="● Disconnected"
+                                      android:textColor="#93C5FD"
+                                      android:textSize="12sp"
+                                      android:textStyle="bold" />
+          
+                                  <View
+                                      android:layout_width="0dp"
+                                      android:layout_height="1dp"
+                                      android:layout_weight="1" />
+          
+                                  <TextView
+                                      android:id="@+id/btnRefreshIp"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:clickable="true"
+                                      android:focusable="true"
+                                      android:text="🔄 Refresh IP"
+                                      android:textColor="#CBD5E1"
+                                      android:textSize="12sp" />
+                              </LinearLayout>
+          
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:layout_marginTop="14dp"
+                                  android:layout_marginBottom="4dp"
+                                  android:gravity="center"
+                                  android:orientation="horizontal">
+          
+                                  <TextView
+                                      android:id="@+id/tvIpFlagBig"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginEnd="8dp"
+                                      android:text="🌐"
+                                      android:textSize="26sp" />
+          
+                                  <TextView
+                                      android:id="@+id/tvIpMain"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="--"
+                                      android:textColor="#FFFFFF"
+                                      android:textSize="24sp"
+                                      android:textStyle="bold" />
+          
+                                  <TextView
+                                      android:id="@+id/btnCopyIp"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginStart="8dp"
+                                      android:clickable="true"
+                                      android:focusable="true"
+                                      android:padding="4dp"
+                                      android:text="📋"
+                                      android:textSize="18sp" />
+                              </LinearLayout>
+          
+                              <TextView
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:layout_marginBottom="14dp"
+                                  android:gravity="center"
+                                  android:text="Your current IP address"
+                                  android:textColor="#94A3B8"
+                                  android:textSize="12sp" />
+          
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="horizontal">
+          
+                                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Country" android:textColor="#94A3B8" android:textSize="10sp" />
+                                      <TextView android:id="@+id/tvInfoCountry" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:text="--" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" />
+                                  </LinearLayout>
+          
+                                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="State" android:textColor="#94A3B8" android:textSize="10sp" />
+                                      <TextView android:id="@+id/tvInfoState" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:text="--" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" />
+                                  </LinearLayout>
+          
+                                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.2" android:orientation="vertical">
+                                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ISP" android:textColor="#94A3B8" android:textSize="10sp" />
+                                      <TextView android:id="@+id/tvInfoIsp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:text="--" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" />
+                                  </LinearLayout>
+          
+                                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="City" android:textColor="#94A3B8" android:textSize="10sp" />
+                                      <TextView android:id="@+id/tvInfoCity" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:text="--" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" />
+                                  </LinearLayout>
+          
+                                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="0.8" android:orientation="vertical">
+                                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ZIP" android:textColor="#94A3B8" android:textSize="10sp" />
+                                      <TextView android:id="@+id/tvInfoZip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:text="--" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" />
+                                  </LinearLayout>
+                              </LinearLayout>
+                          </LinearLayout>
+                      </LinearLayout>
+                  </ScrollView>
+          
+                  <!-- TAB 2: SAVED -->
+                  <LinearLayout
+                      android:id="@+id/tabSaved"
+                      android:layout_width="match_parent"
+                      android:layout_height="match_parent"
+                      android:orientation="vertical"
+                      android:padding="14dp"
+                      android:visibility="gone">
+          
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="Saved"
+                          android:textColor="#0F172A"
+                          android:textSize="22sp"
+                          android:textStyle="bold" />
+          
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginBottom="12dp"
+                          android:text="Manage saved proxy profiles"
+                          android:textColor="#64748B"
+                          android:textSize="13sp" />
+          
+                      <ScrollView
+                          android:layout_width="match_parent"
+                          android:layout_height="0dp"
+                          android:layout_weight="1">
+                          <LinearLayout
+                              android:id="@+id/savedListContainer"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:orientation="vertical" />
+                      </ScrollView>
+                  </LinearLayout>
+          
+                  <!-- TAB 3: APPS -->
+                  <LinearLayout
+                      android:id="@+id/tabApps"
+                      android:layout_width="match_parent"
+                      android:layout_height="match_parent"
+                      android:orientation="vertical"
+                      android:padding="14dp"
+                      android:visibility="gone">
+          
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="Apps"
+                          android:textColor="#0F172A"
+                          android:textSize="22sp"
+                          android:textStyle="bold" />
+          
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginBottom="10dp"
+                          android:text="Choose which apps will use the AG PROXY VPN connection."
+                          android:textColor="#64748B"
+                          android:textSize="12sp" />
+          
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:layout_marginBottom="10dp"
+                          android:orientation="horizontal">
+          
+                          <Button
+                              android:id="@+id/btnModeAll"
+                              android:layout_width="0dp"
+                              android:layout_height="42dp"
+                              android:layout_marginEnd="6dp"
+                              android:layout_weight="1"
+                              android:backgroundTint="#0284C7"
+                              android:text="📱 Whole Phone"
+                              android:textAllCaps="false"
+                              android:textColor="#FFFFFF"
+                              android:textSize="12sp" />
+          
+                          <Button
+                              android:id="@+id/btnModeSel"
+                              android:layout_width="0dp"
+                              android:layout_height="42dp"
+                              android:layout_marginStart="6dp"
+                              android:layout_weight="1"
+                              android:backgroundTint="#E2E8F0"
+                              android:text="☑️ Selected Apps"
+                              android:textAllCaps="false"
+                              android:textColor="#0F172A"
                               android:textSize="12sp" />
                       </LinearLayout>
           
-                      <TextView
-                          android:id="@+id/tvStatusBadge"
-                          android:layout_width="wrap_content"
-                          android:layout_height="wrap_content"
-                          android:background="@drawable/bg_card"
+                      <EditText
+                          android:id="@+id/etAppSearch"
+                          android:layout_width="match_parent"
+                          android:layout_height="42dp"
+                          android:layout_marginBottom="8dp"
+                          android:background="@drawable/bg_field"
+                          android:hint="🔍 Search apps..."
                           android:paddingLeft="12dp"
                           android:paddingRight="12dp"
-                          android:paddingTop="6dp"
-                          android:paddingBottom="6dp"
-                          android:text="● OFF"
-                          android:textColor="#EF4444"
-                          android:textSize="12sp"
+                          android:singleLine="true"
+                          android:textColor="#0F172A"
+                          android:textSize="13sp" />
+          
+                      <ListView
+                          android:id="@+id/lvApps"
+                          android:layout_width="match_parent"
+                          android:layout_height="0dp"
+                          android:layout_weight="1"
+                          android:divider="#E2E8F0"
+                          android:dividerHeight="1dp" />
+          
+                      <Button
+                          android:id="@+id/btnSaveApps"
+                          android:layout_width="match_parent"
+                          android:layout_height="46dp"
+                          android:layout_marginTop="8dp"
+                          android:backgroundTint="#0284C7"
+                          android:text="💾 Save App Selection"
+                          android:textAllCaps="false"
+                          android:textColor="#FFFFFF"
                           android:textStyle="bold" />
                   </LinearLayout>
           
-                  <!-- Quick Paste Card -->
-                  <LinearLayout
+                  <!-- TAB 4: SETTINGS & MB CHECKER -->
+                  <ScrollView
+                      android:id="@+id/tabSettings"
                       android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginBottom="14dp"
-                      android:background="@drawable/bg_card"
-                      android:orientation="vertical"
-                      android:padding="16dp">
-          
-                      <TextView
-                          android:layout_width="wrap_content"
-                          android:layout_height="wrap_content"
-                          android:layout_marginBottom="8dp"
-                          android:text="⚡ Quick Paste Proxy (host:port:user:pass)"
-                          android:textColor="#E2E8F0"
-                          android:textSize="14sp"
-                          android:textStyle="bold" />
+                      android:layout_height="match_parent"
+                      android:visibility="gone">
           
                       <LinearLayout
                           android:layout_width="match_parent"
                           android:layout_height="wrap_content"
-                          android:orientation="horizontal">
+                          android:orientation="vertical"
+                          android:padding="14dp">
           
-                          <EditText
-                              android:id="@+id/etQuickPaste"
-                              android:layout_width="0dp"
-                              android:layout_height="46dp"
-                              android:layout_weight="1"
-                              android:background="@drawable/bg_input"
-                              android:hint="ip:port:user:pass"
-                              android:paddingLeft="12dp"
-                          android:paddingRight="12dp"
-                              android:singleLine="true"
-                              android:textColor="#FFFFFF"
-                              android:textColorHint="#64748B"
-                              android:textSize="13sp" />
-          
-                          <Button
-                              android:id="@+id/btnParse"
+                          <TextView
                               android:layout_width="wrap_content"
-                              android:layout_height="46dp"
-                              android:layout_marginStart="8dp"
-                              android:backgroundTint="#2563EB"
-                              android:text="Apply"
-                              android:textAllCaps="false"
-                              android:textColor="#FFFFFF" />
+                              android:layout_height="wrap_content"
+                              android:layout_marginBottom="12dp"
+                              android:text="Settings &amp; MB Usage"
+                              android:textColor="#0F172A"
+                              android:textSize="22sp"
+                              android:textStyle="bold" />
+          
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_marginBottom="12dp"
+                              android:background="@drawable/bg_white_card"
+                              android:orientation="vertical"
+                              android:padding="16dp">
+          
+                              <TextView
+                                  android:layout_width="wrap_content"
+                                  android:layout_height="wrap_content"
+                                  android:layout_marginBottom="8dp"
+                                  android:text="📊 Live Proxy Data Usage (MB Checker)"
+                                  android:textColor="#0F172A"
+                                  android:textSize="15sp"
+                                  android:textStyle="bold" />
+          
+                              <TextView
+                                  android:id="@+id/tvSetMbDetail"
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:text="Download: 0.00 MB\nUpload: 0.00 MB\nTotal Used: 0.00 MB\nSession Time: 00:00:00"
+                                  android:textColor="#334155"
+                                  android:textSize="14sp" />
+                          </LinearLayout>
+          
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_marginBottom="12dp"
+                              android:background="@drawable/bg_white_card"
+                              android:orientation="vertical"
+                              android:padding="16dp">
+          
+                              <TextView
+                                  android:layout_width="wrap_content"
+                                  android:layout_height="wrap_content"
+                                  android:layout_marginBottom="6dp"
+                                  android:text="🛡️ AG PROXY HUB Official Store"
+                                  android:textColor="#0F172A"
+                                  android:textSize="15sp"
+                                  android:textStyle="bold" />
+          
+                              <TextView
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:layout_marginBottom="10dp"
+                                  android:text="Buy Residential, ISP &amp; Fast SOCKS5 Proxies 24/7 directly from our official Telegram Bot."
+                                  android:textColor="#64748B"
+                                  android:textSize="13sp" />
+          
+                              <Button
+                                  android:id="@+id/btnBuyStore"
+                                  android:layout_width="match_parent"
+                                  android:layout_height="46dp"
+                                  android:backgroundTint="#0284C7"
+                                  android:text="🛒 Open AG PROXY HUB Bot"
+                                  android:textAllCaps="false"
+                                  android:textColor="#FFFFFF"
+                                  android:textStyle="bold" />
+                          </LinearLayout>
+          
+                          <TextView
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:gravity="center"
+                              android:text="AG PROXY v3.0 • Powered by AG PROXY HUB"
+                              android:textColor="#94A3B8"
+                              android:textSize="12sp" />
                       </LinearLayout>
+                  </ScrollView>
+              </FrameLayout>
+          
+              <!-- USER CUSTOM 728x90 BANNER AD WEBVIEW -->
+              <WebView
+                  android:id="@+id/wvBannerAd"
+                  android:layout_width="match_parent"
+                  android:layout_height="56dp"
+                  android:background="#FFFFFF" />
+          
+              <!-- 4-TAB BOTTOM NAVIGATION BAR -->
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="60dp"
+                  android:background="#FFFFFF"
+                  android:elevation="8dp"
+                  android:orientation="horizontal">
+          
+                  <LinearLayout android:id="@+id/navConnect" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical">
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌐" android:textSize="18sp" />
+                      <TextView android:id="@+id/navTxtConnect" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Connect" android:textColor="#0284C7" android:textSize="11sp" android:textStyle="bold" />
                   </LinearLayout>
           
-                  <!-- Proxy Config Card -->
-                  <LinearLayout
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginBottom="18dp"
-                      android:background="@drawable/bg_card"
-                      android:orientation="vertical"
-                      android:padding="16dp">
-          
-                      <TextView
-                          android:layout_width="wrap_content"
-                          android:layout_height="wrap_content"
-                          android:layout_marginBottom="10dp"
-                          android:text="🔧 SOCKS5 Server Configuration"
-                          android:textColor="#E2E8F0"
-                          android:textSize="14sp"
-                          android:textStyle="bold" />
-          
-                      <EditText
-                          android:id="@+id/etHost"
-                          android:layout_width="match_parent"
-                          android:layout_height="48dp"
-                          android:layout_marginBottom="10dp"
-                          android:background="@drawable/bg_input"
-                          android:hint="Server IP / Hostname"
-                          android:paddingLeft="14dp"
-                          android:paddingRight="14dp"
-                          android:singleLine="true"
-                          android:textColor="#FFFFFF"
-                          android:textColorHint="#64748B"
-                          android:textSize="14sp" />
-          
-                      <EditText
-                          android:id="@+id/etPort"
-                          android:layout_width="match_parent"
-                          android:layout_height="48dp"
-                          android:layout_marginBottom="10dp"
-                          android:background="@drawable/bg_input"
-                          android:hint="Port (e.g. 1080 or 7778)"
-                          android:inputType="number"
-                          android:paddingLeft="14dp"
-                          android:paddingRight="14dp"
-                          android:singleLine="true"
-                          android:textColor="#FFFFFF"
-                          android:textColorHint="#64748B"
-                          android:textSize="14sp" />
-          
-                      <EditText
-                          android:id="@+id/etUser"
-                          android:layout_width="match_parent"
-                          android:layout_height="48dp"
-                          android:layout_marginBottom="10dp"
-                          android:background="@drawable/bg_input"
-                          android:hint="Username (optional)"
-                          android:paddingLeft="14dp"
-                          android:paddingRight="14dp"
-                          android:singleLine="true"
-                          android:textColor="#FFFFFF"
-                          android:textColorHint="#64748B"
-                          android:textSize="14sp" />
-          
-                      <EditText
-                          android:id="@+id/etPass"
-                          android:layout_width="match_parent"
-                          android:layout_height="48dp"
-                          android:background="@drawable/bg_input"
-                          android:hint="Password (optional)"
-                          android:paddingLeft="14dp"
-                          android:paddingRight="14dp"
-                          android:singleLine="true"
-                          android:textColor="#FFFFFF"
-                          android:textColorHint="#64748B"
-                          android:textSize="14sp" />
+                  <LinearLayout android:id="@+id/navSaved" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical">
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📑" android:textSize="18sp" />
+                      <TextView android:id="@+id/navTxtSaved" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saved" android:textColor="#64748B" android:textSize="11sp" />
                   </LinearLayout>
           
-                  <!-- Main Connect Button -->
-                  <Button
-                      android:id="@+id/btnConnect"
-                      android:layout_width="match_parent"
-                      android:layout_height="56dp"
-                      android:backgroundTint="#22C55E"
-                      android:text="⚡ CONNECT AG PROXY"
-                      android:textAllCaps="false"
-                      android:textColor="#FFFFFF"
-                      android:textSize="16sp"
-                      android:textStyle="bold" />
+                  <LinearLayout android:id="@+id/navApps" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical">
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📱" android:textSize="18sp" />
+                      <TextView android:id="@+id/navTxtApps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Apps" android:textColor="#64748B" android:textSize="11sp" />
+                  </LinearLayout>
           
-                  <TextView
-                      android:id="@+id/tvInfo"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="14dp"
-                      android:gravity="center"
-                      android:text="Powered by AG PROXY HUB • Tunneling all apps safely via SOCKS5"
-                      android:textColor="#64748B"
-                      android:textSize="12sp" />
-          
-                  <Button
-                      android:id="@+id/btnBuyProxy"
-                      android:layout_width="match_parent"
-                      android:layout_height="48dp"
-                      android:layout_marginTop="14dp"
-                      android:backgroundTint="#1E293B"
-                      android:text="🛒 Buy Fresh Proxies (AG PROXY HUB)"
-                      android:textAllCaps="false"
-                      android:textColor="#38BDF8"
-                      android:textSize="14sp" />
+                  <LinearLayout android:id="@+id/navSettings" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical">
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⚙️" android:textSize="18sp" />
+                      <TextView android:id="@+id/navTxtSettings" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Settings" android:textColor="#64748B" android:textSize="11sp" />
+                  </LinearLayout>
               </LinearLayout>
-          </ScrollView>
+          </LinearLayout>
           AGPROXY_EOF
           mkdir -p "app/src/main/res/values"
           cat << 'AGPROXY_EOF' > "app/src/main/res/values/styles.xml"
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <style name="Theme.AGProxy" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-                  <item name="colorPrimary">#2563EB</item>
-                  <item name="colorPrimaryVariant">#1D4ED8</item>
+              <style name="Theme.AGProxy" parent="Theme.MaterialComponents.Light.NoActionBar">
+                  <item name="colorPrimary">#0284C7</item>
+                  <item name="colorPrimaryVariant">#0369A1</item>
                   <item name="colorOnPrimary">#FFFFFF</item>
-                  <item name="colorSecondary">#22C55E</item>
-                  <item name="android:statusBarColor">#0B1120</item>
-                  <item name="android:navigationBarColor">#0B1120</item>
-                  <item name="android:windowBackground">#0B1120</item>
+                  <item name="colorSecondary">#10B981</item>
+                  <item name="android:statusBarColor">#F4F7FB</item>
+                  <item name="android:windowLightStatusBar">true</item>
+                  <item name="android:navigationBarColor">#FFFFFF</item>
+                  <item name="android:windowBackground">#F4F7FB</item>
               </style>
           </resources>
           AGPROXY_EOF
@@ -746,7 +2208,6 @@ jobs:
           if [ -z "$AAR_URL" ]; then
             AAR_URL="https://github.com/heiher/hev-socks5-tunnel/releases/latest/download/hev-socks5-tunnel.aar"
           fi
-          echo "Downloading AAR from: $AAR_URL"
           curl -fSL -o app/libs/hev-socks5-tunnel.aar "$AAR_URL"
           ls -lh app/libs/hev-socks5-tunnel.aar
 
@@ -754,18 +2215,17 @@ jobs:
         run: |
           gradle assembleRelease --no-daemon --stacktrace
           APK_PATH=$(find app/build/outputs/apk -name "*.apk" | head -n 1)
-          echo "Built APK: $APK_PATH"
           cp "$APK_PATH" AG-PROXY.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AG-PROXY-APK
+          name: AG-PROXY-v3-APK
           path: AG-PROXY.apk
 
       - name: Publish GitHub Release (Direct Download Link)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: AG PROXY v1.0.0
+          tag_name: v3.0.0
+          name: AG PROXY v3.0.0
           files: AG-PROXY.apk
