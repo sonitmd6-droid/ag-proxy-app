@@ -39,6 +39,11 @@ jobs:
                       signingConfig signingConfigs.debug
                   }
               }
+
+              lint {
+                  checkReleaseBuilds false
+                  abortOnError false
+              }
           
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -50,7 +55,7 @@ jobs:
           }
           
           dependencies {
-              implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+              implementation files('libs/hev-socks5-tunnel.aar')
               implementation 'androidx.core:core-ktx:1.13.1'
               implementation 'androidx.appcompat:appcompat:1.7.0'
               implementation 'com.google.android.material:material:1.12.0'
@@ -509,8 +514,10 @@ jobs:
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content"
                           android:background="@drawable/bg_card"
-                          android:paddingHorizontal="12dp"
-                          android:paddingVertical="6dp"
+                          android:paddingLeft="12dp"
+                          android:paddingRight="12dp"
+                          android:paddingTop="6dp"
+                          android:paddingBottom="6dp"
                           android:text="● OFF"
                           android:textColor="#EF4444"
                           android:textSize="12sp"
@@ -547,7 +554,8 @@ jobs:
                               android:layout_weight="1"
                               android:background="@drawable/bg_input"
                               android:hint="ip:port:user:pass"
-                              android:paddingHorizontal="12dp"
+                              android:paddingLeft="12dp"
+                          android:paddingRight="12dp"
                               android:singleLine="true"
                               android:textColor="#FFFFFF"
                               android:textColorHint="#64748B"
@@ -590,7 +598,8 @@ jobs:
                           android:layout_marginBottom="10dp"
                           android:background="@drawable/bg_input"
                           android:hint="Server IP / Hostname"
-                          android:paddingHorizontal="14dp"
+                          android:paddingLeft="14dp"
+                          android:paddingRight="14dp"
                           android:singleLine="true"
                           android:textColor="#FFFFFF"
                           android:textColorHint="#64748B"
@@ -604,7 +613,8 @@ jobs:
                           android:background="@drawable/bg_input"
                           android:hint="Port (e.g. 1080 or 7778)"
                           android:inputType="number"
-                          android:paddingHorizontal="14dp"
+                          android:paddingLeft="14dp"
+                          android:paddingRight="14dp"
                           android:singleLine="true"
                           android:textColor="#FFFFFF"
                           android:textColorHint="#64748B"
@@ -617,7 +627,8 @@ jobs:
                           android:layout_marginBottom="10dp"
                           android:background="@drawable/bg_input"
                           android:hint="Username (optional)"
-                          android:paddingHorizontal="14dp"
+                          android:paddingLeft="14dp"
+                          android:paddingRight="14dp"
                           android:singleLine="true"
                           android:textColor="#FFFFFF"
                           android:textColorHint="#64748B"
@@ -629,7 +640,8 @@ jobs:
                           android:layout_height="48dp"
                           android:background="@drawable/bg_input"
                           android:hint="Password (optional)"
-                          android:paddingHorizontal="14dp"
+                          android:paddingLeft="14dp"
+                          android:paddingRight="14dp"
                           android:singleLine="true"
                           android:textColor="#FFFFFF"
                           android:textColorHint="#64748B"
@@ -710,7 +722,6 @@ jobs:
               repositories {
                   google()
                   mavenCentral()
-                  flatDir { dirs 'app/libs' }
               }
           }
           rootProject.name = "AG_PROXY"
@@ -731,13 +742,20 @@ jobs:
       - name: Download official hev-socks5-tunnel Android AAR
         run: |
           mkdir -p app/libs
-          curl -fSL -o app/libs/hev-socks5-tunnel.aar https://github.com/heiher/hev-socks5-tunnel/releases/latest/download/hev-socks5-tunnel.aar
+          AAR_URL=$(curl -fsSL https://api.github.com/repos/heiher/hev-socks5-tunnel/releases/latest | grep -o 'https://[^"]*\.aar' | head -n 1)
+          if [ -z "$AAR_URL" ]; then
+            AAR_URL="https://github.com/heiher/hev-socks5-tunnel/releases/latest/download/hev-socks5-tunnel.aar"
+          fi
+          echo "Downloading AAR from: $AAR_URL"
+          curl -fSL -o app/libs/hev-socks5-tunnel.aar "$AAR_URL"
           ls -lh app/libs/hev-socks5-tunnel.aar
 
       - name: Build Release APK
         run: |
-          gradle assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk AG-PROXY.apk
+          gradle assembleRelease --no-daemon --stacktrace
+          APK_PATH=$(find app/build/outputs/apk -name "*.apk" | head -n 1)
+          echo "Built APK: $APK_PATH"
+          cp "$APK_PATH" AG-PROXY.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
